@@ -156,6 +156,7 @@ export function ensureSparkTexture(scene) {
 
 // Creates the shared bottom detail panel (hidden until first click) and
 // returns { showDetail, hideDetail } for the scene to wire up per creature.
+// The panel is fixed to the screen, so it stays in view while a room pans.
 export function createDetailPanel(scene, width, height) {
   const panelHeight = 58;
   const panelY = height - 34;
@@ -164,6 +165,7 @@ export function createDetailPanel(scene, width, height) {
     .rectangle(width / 2, panelY, width - 16, panelHeight, 0x1a1410, 0.92)
     .setStrokeStyle(2, 0xe8a33d)
     .setDepth(1000)
+    .setScrollFactor(0)
     .setVisible(false);
   const detailText = scene.add
     .text(20, panelY, '', {
@@ -174,6 +176,7 @@ export function createDetailPanel(scene, width, height) {
     })
     .setOrigin(0, 0.5)
     .setDepth(1001)
+    .setScrollFactor(0)
     .setVisible(false);
   const detailClose = scene.add
     .text(width - 20, panelY - panelHeight / 2 + 8, '[x]', {
@@ -183,6 +186,7 @@ export function createDetailPanel(scene, width, height) {
     })
     .setOrigin(1, 0.5)
     .setDepth(1001)
+    .setScrollFactor(0)
     .setVisible(false)
     .setInteractive({ useHandCursor: true });
 
@@ -282,7 +286,12 @@ export function jobSummaryText(job) {
 // scale pixels unevenly), rarity moves from the shape's border to a coloured
 // ring on the ground, gear dots become a row of pips under the feet, and the
 // label is a single line (gold while working) so rows can sit closer.
-export function renderCreature(scene, creature, x, y, index, showDetail) {
+//
+// options.showWorkingBadge: false hides the spinning badge and the
+// "(working)" label line - used in the job rooms, where standing at a
+// station already shows the creature is working.
+export function renderCreature(scene, creature, x, y, index, showDetail, options = {}) {
+  const { showWorkingBadge = true } = options;
   const species = creature.creatureSpeciesId;
   const type = species?.type;
   const rarity = species?.rarity;
@@ -320,7 +329,10 @@ export function renderCreature(scene, creature, x, y, index, showDetail) {
   container
     .setSize(sprite ? 56 : 40, sprite ? 56 : 40)
     .setInteractive({ useHandCursor: true })
-    .on('pointerdown', () => {
+    .on('pointerup', () => {
+      // In a panning room (OfficeRoomScene) a press that turned into a drag
+      // is not a click.
+      if (scene.dragged) return;
       showDetail(creatureSummaryText(creature));
       scene.tweens.add({
         targets: container,
@@ -350,7 +362,7 @@ export function renderCreature(scene, creature, x, y, index, showDetail) {
   });
 
   // Working creatures are shown dimmer plus a small spinning gold badge.
-  if (isWorking) {
+  if (isWorking && showWorkingBadge) {
     if (gfx) gfx.setAlpha(0.65);
 
     const badge = scene.add.graphics({ x: 0, y: sprite ? SPRITE_BADGE_Y : SHAPE_BADGE_Y });
@@ -433,53 +445,9 @@ export function renderCreature(scene, creature, x, y, index, showDetail) {
   if (sprite) {
     scene.add.text(x, y + SPRITE_LABEL_Y, name, labelStyle).setOrigin(0.5, 0);
   } else {
-    scene.add.text(x, y + 30, name + (isWorking ? '\n(working)' : ''), labelStyle).setOrigin(0.5);
+    const suffix = isWorking && showWorkingBadge ? '\n(working)' : '';
+    scene.add.text(x, y + 30, name + suffix, labelStyle).setOrigin(0.5);
   }
-}
-
-// Renders a row of small clickable "job station" icons - one per job in a
-// category room, just below the wall. Clicking one shows its requirements/
-// pay in the shared detail panel. This is intentionally read-only: actual
-// job assignment still happens through the React "Assign a Job" panel, to
-// avoid duplicating that form/logic inside Phaser (forms are much easier to
-// build and validate in React than in a canvas).
-export function layoutJobStations(scene, jobs, width, wallHeight, showDetail, accentColor) {
-  if (jobs.length === 0) return;
-
-  // Wrap into multiple rows once a category has more than maxPerRow jobs
-  // (Labor and Service both have 12) instead of squeezing everything into
-  // one cramped row.
-  const maxPerRow = 8;
-  const rowHeight = 34;
-
-  jobs.forEach((job, index) => {
-    const row = Math.floor(index / maxPerRow);
-    const colIndexInRow = index % maxPerRow;
-    const itemsInThisRow = Math.min(maxPerRow, jobs.length - row * maxPerRow);
-    const spacing = Math.min(56, (width - 40) / Math.max(itemsInThisRow - 1, 1));
-    const startX = (width - spacing * (itemsInThisRow - 1)) / 2;
-    const x = itemsInThisRow === 1 ? width / 2 : startX + colIndexInRow * spacing;
-    const y = wallHeight + 18 + row * rowHeight;
-
-    const icon = scene.add
-      .rectangle(x, y, 26, 20, accentColor, 0.9)
-      .setStrokeStyle(1, 0x1a1410)
-      .setInteractive({ useHandCursor: true });
-
-    scene.add.text(x, y, '💼', { fontSize: '10px' }).setOrigin(0.5);
-
-    scene.add
-      .text(x, y + 14, job.name.length > 10 ? job.name.slice(0, 9) + '…' : job.name, {
-        fontFamily: 'monospace',
-        fontSize: '7px',
-        color: '#f4ecd8'
-      })
-      .setOrigin(0.5, 0);
-
-    icon.on('pointerover', () => icon.setAlpha(1));
-    icon.on('pointerout', () => icon.setAlpha(0.9));
-    icon.on('pointerdown', () => showDetail(jobSummaryText(job)));
-  });
 }
 
 // Lays out a list of creatures in a grid starting at (startX, rowY),

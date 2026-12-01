@@ -64,15 +64,17 @@ const OfficePage = () => {
 
   // Builds { idle: [...], byCategory: { Labor: [...], Service: [...], ... } }
   // for the Phaser scenes - idle creatures show in the Main Office, working
-  // ones show only in the room matching their job's category. Memoized so
+  // ones show only in the room matching their job's category, each carrying
+  // `currentJobName` so the room can stand it at that job's station
+  // (game/stations.js). Memoized so
   // this only recomputes when creatures/activeAssignments actually change,
   // not on every unrelated re-render (which would otherwise restart the
   // Phaser scene constantly - e.g. every keystroke elsewhere on the page).
   const officeData = useMemo(() => {
-    const categoryByCreatureId = {};
+    const jobByCreatureId = {};
     activeAssignments.forEach((a) => {
       if (a.creatureId?._id && a.jobId?.category) {
-        categoryByCreatureId[a.creatureId._id] = a.jobId.category;
+        jobByCreatureId[a.creatureId._id] = a.jobId;
       }
     });
 
@@ -87,9 +89,9 @@ const OfficePage = () => {
         idle.push(c);
         return;
       }
-      const category = categoryByCreatureId[c._id];
-      if (category && byCategory[category]) {
-        byCategory[category].push(c);
+      const job = jobByCreatureId[c._id];
+      if (job && byCategory[job.category]) {
+        byCategory[job.category].push({ ...c, currentJobName: job.name });
       } else {
         // Working but we couldn't resolve a category (e.g. assignment data
         // hasn't loaded yet this render) - fall back to showing it in the
