@@ -63,6 +63,25 @@ export function decorKeys(room) {
   return Object.keys(manifest.rooms[room]?.propFrames || {}).filter((key) => key.startsWith('decor'));
 }
 
+// Draws a rectangle of tiles as a 9-slice (corners, edges, middle) from the
+// nine tiles that start at the named tile (e.g. the Main Office rug).
+// rect is in tile columns and rows.
+export function drawNineSlice(scene, room, name, rect) {
+  const first = manifest.rooms[room]?.tileNames?.[name];
+  if (first === undefined) return;
+  const size = TILE * SCALE;
+  for (let r = 0; r < rect.rows; r++) {
+    for (let c = 0; c < rect.cols; c++) {
+      const sr = r === 0 ? 0 : r === rect.rows - 1 ? 2 : 1;
+      const sc = c === 0 ? 0 : c === rect.cols - 1 ? 2 : 1;
+      scene.add
+        .image((rect.col + c) * size, (rect.row + r) * size, tilesKey(room), first + sr * 3 + sc)
+        .setOrigin(0)
+        .setScale(SCALE);
+    }
+  }
+}
+
 export function hasStationProp(room, stationKey) {
   return manifest.rooms[room]?.propFrames?.[stationKey] !== undefined;
 }

@@ -454,14 +454,34 @@ export function renderCreature(scene, creature, x, y, index, showDetail, options
 }
 
 // Lays out a list of creatures in a grid starting at (startX, rowY),
-// wrapping into rows going upward. Shared layout math for both scenes.
+// wrapping into rows going upward. options.max caps how many are drawn; the
+// rest are summed up in a gold "+N" bubble just right of the last one shown
+// (beside it rather than above, so it can't be mistaken for part of
+// whatever sits above the grid).
 export function layoutCreatures(scene, creatures, width, height, showDetail, options = {}) {
   const startX = options.startX ?? 60;
   const spacing = options.spacing ?? 70;
   const rowY = options.rowY ?? height - 90;
-  const perRow = Math.max(Math.floor((width - startX) / spacing), 1);
+  const perRow = options.perRow ?? Math.max(Math.floor((width - startX) / spacing), 1);
+  const shown = options.max ? creatures.slice(0, options.max) : creatures;
 
-  creatures.forEach((creature, index) => {
+  if (shown.length < creatures.length) {
+    const last = shown.length - 1;
+    const x = startX + (last % perRow) * spacing;
+    const y = rowY - Math.floor(last / perRow) * ROW_SPACING;
+    scene.add
+      .text(x + 40, y, `+${creatures.length - shown.length}`, {
+        fontFamily: 'monospace',
+        fontSize: '9px',
+        color: '#1a1410',
+        backgroundColor: '#e8a33d',
+        padding: { x: 3, y: 1 }
+      })
+      .setOrigin(0.5)
+      .setDepth(50);
+  }
+
+  shown.forEach((creature, index) => {
     const col = index % perRow;
     const row = Math.floor(index / perRow);
     const x = startX + col * spacing;

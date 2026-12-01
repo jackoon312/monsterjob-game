@@ -139,7 +139,7 @@ function quarry() {
   b.line(6, 22, 12, 19, 'stoneDark').line(12, 19, 14, 24, 'stoneDark');
   b.line(29, 20, 35, 17, 'stoneDark').line(35, 17, 40, 21, 'stoneDark');
   b.line(20, 6, 22, 11, 'stoneDark').line(22, 11, 27, 9, 'stoneDark');
-  b.speckle(4, 4, 40, 32, 'stoneDark', 0.025, 21);
+  b.speckleOver(4, 4, 40, 32, 'stoneDark', 0.025, 21);
   // mine entrance, left of centre, fully visible
   b.fill(10, 23, 13, 16, 'coal').ellipse(16, 23, 6, 3, 'coal', (x, y) => y <= 23);
   b.fill(8, 20, 2, 19, 'wood').vline(9, 20, 19, 'woodDark');

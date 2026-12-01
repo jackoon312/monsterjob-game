@@ -37,6 +37,7 @@ const PUBLIC = path.join(ROOT, 'monsterjob-frontend/public');
 const MANIFEST = path.join(ROOT, 'monsterjob-frontend/src/game/creatureSpriteManifest.json');
 const ROOM_MANIFEST = path.join(ROOT, 'monsterjob-frontend/src/game/roomArtManifest.json');
 const STATIONS = path.join(ROOT, 'monsterjob-frontend/src/game/stations.js');
+const OFFICE_LAYOUT = path.join(ROOT, 'monsterjob-frontend/src/game/officeLayout.js');
 
 // Room art constants (ART_PLAN.md, Phase 2): everything is drawn at 2x.
 const TILE = 16;
@@ -163,9 +164,11 @@ function buildRooms(standIns) {
       if (t.w !== TILE || t.h !== TILE) problems.push(`tile ${i} is ${t.w}x${t.h}, expected ${TILE}x${TILE}`);
       if (t.clipped) problems.push(`tile ${i} draws outside its bounds`);
     });
-    for (const key of stationKeys) if (!room.props[key]) problems.push(`no prop for station "${key}"`);
+    // The Main Office hub (room.hub) has no stations; its props are placed
+    // by officeLayout.js instead.
+    if (!room.hub) for (const key of stationKeys) if (!room.props[key]) problems.push(`no prop for station "${key}"`);
     for (const [key, p] of Object.entries(room.props)) {
-      if (!stationKeys.includes(key) && !key.startsWith('decor')) problems.push(`prop "${key}" is neither a ${room.room} station nor decor<Name>`);
+      if (!room.hub && !stationKeys.includes(key) && !key.startsWith('decor')) problems.push(`prop "${key}" is neither a ${room.room} station nor decor<Name>`);
       if (p.w !== PROP_W || !PROP_SIZES.includes(p.h)) problems.push(`prop "${key}" is ${p.w}x${p.h}, expected 48x32 or 48x48`);
       if (p.clipped) problems.push(`prop "${key}" draws outside its bounds`);
       if (p.colours().size > PROP_COLOUR_LIMIT) problems.push(`prop "${key}" uses ${p.colours().size} colours, limit ${PROP_COLOUR_LIMIT}`);
@@ -196,8 +199,18 @@ function buildRooms(standIns) {
       tiles: `/assets/rooms/${room.slug}/tiles.png`,
       props: `/assets/rooms/${room.slug}/props.png`,
       propFrames: Object.fromEntries(keys.map((k, i) => [k, i])),
+      tileNames: room.tileNames || {},
       grid
     };
+
+    if (room.hub) {
+      const mockPng = renderHubMockup(room, grid, standIns);
+      fs.writeFileSync(path.join(__dirname, 'contact', `room-${room.slug}.png`), mockPng);
+      previews[room.room] = `data:image/png;base64,${mockPng.toString('base64')}`;
+      writePropSheet(room, keys);
+      console.log(`${room.room} hub: ${room.tiles.length} tiles, ${keys.length} props -> ${path.relative(ROOT, outDir)}`);
+      continue;
+    }
 
     // review mock-up: the room at in-game size with stand-in creatures, two
     // at most stations and three at the first, so a full station is visible
@@ -236,12 +249,7 @@ function buildRooms(standIns) {
     fs.writeFileSync(path.join(__dirname, 'contact', `room-${room.slug}.png`), mockPng);
     previews[room.room] = `data:image/png;base64,${mockPng.toString('base64')}`;
 
-    const big = new Canvas(keys.length * (PROP_W * 4 + 8) + 8, PROP_W * 4 + 16, '#74593e');
-    keys.forEach((k, i) => {
-      const p = room.props[k];
-      big.paint(p.px, p.w, p.h, ENV, 8 + i * (PROP_W * 4 + 8), 8 + (PROP_W - p.h) * 4, 4);
-    });
-    fs.writeFileSync(path.join(__dirname, 'contact', `room-${room.slug}-props-4x.png`), encodePNG(big.w, big.h, big.rgba));
+    writePropSheet(room, keys);
 
     const used = new Set();
     room.tiles.forEach((t) => t.colours().forEach((c) => used.add(c)));
@@ -251,6 +259,61 @@ function buildRooms(standIns) {
 
   fs.writeFileSync(ROOM_MANIFEST, JSON.stringify(manifest) + '\n');
   return previews;
+}
+
+// art-src/contact/room-<slug>-props-4x.png: every prop of a room at 4x.
+function writePropSheet(room, keys) {
+  const big = new Canvas(keys.length * (PROP_W * 4 + 8) + 8, PROP_W * 4 + 16, '#74593e');
+  keys.forEach((k, i) => {
+    const p = room.props[k];
+    big.paint(p.px, p.w, p.h, ENV, 8 + i * (PROP_W * 4 + 8), 8 + (PROP_W - p.h) * 4, 4);
+  });
+  fs.writeFileSync(path.join(__dirname, 'contact', `room-${room.slug}-props-4x.png`), encodePNG(big.w, big.h, big.rgba));
+}
+
+// Two Main Office mock-ups stacked: tier 1 (top) and tier 20 (bottom, all
+// extras), with twelve stand-in idle creatures, laid out by officeLayout.js.
+function renderHubMockup(room, grid, standIns) {
+  const L = require(OFFICE_LAYOUT);
+  const W = 480;
+  const H = GRID_ROWS * TILE * SCALE;
+  const mock = new Canvas(W, H * 2 + 8, '#2b2118');
+  const prop = (key, x, bottom, oy) => {
+    const p = room.props[key];
+    mock.paint(p.px, p.w, p.h, ENV, x - (p.w * SCALE) / 2, oy + bottom - p.h * SCALE, SCALE);
+  };
+  [1, 20].forEach((tier, n) => {
+    const oy = n * (H + 8);
+    for (let row = 0; row < GRID_ROWS; row++) {
+      for (let col = 0; col < W / (TILE * SCALE); col++) {
+        const v = grid[row][col];
+        const t = room.tiles[v & 0xff];
+        mock.paint(t.px, TILE, TILE, ENV, col * TILE * SCALE, oy + row * TILE * SCALE, SCALE, { flipX: !!(v & 256) });
+      }
+    }
+    if (tier >= L.TIER_RUG) {
+      const first = room.tileNames.rug;
+      for (let r = 0; r < L.RUG.rows; r++) {
+        for (let c = 0; c < L.RUG.cols; c++) {
+          const sr = r === 0 ? 0 : r === L.RUG.rows - 1 ? 2 : 1;
+          const sc = c === 0 ? 0 : c === L.RUG.cols - 1 ? 2 : 1;
+          const t = room.tiles[first + sr * 3 + sc];
+          mock.paint(t.px, TILE, TILE, ENV, (L.RUG.col + c) * TILE * SCALE, oy + (L.RUG.row + r) * TILE * SCALE, SCALE);
+        }
+      }
+    }
+    if (tier >= L.TIER_SCONCES) L.SCONCES.forEach((s) => prop('sconce', s.x, s.bottom, oy));
+    L.ENTRANCES.forEach((e) => prop(e.key, e.x, L.ENTRANCE_BOTTOM, oy));
+    L.PLANTS.forEach((p) => prop('plant', p.x, p.bottom, oy));
+    prop(tier >= L.TIER_CABINET ? 'cabinet' : 'shelf', L.SHELF.x, L.SHELF.bottom, oy);
+    for (let i = 0; i < L.IDLE_MAX; i++) {
+      const x = L.IDLE.startX + (i % L.IDLE.perRow) * L.IDLE.spacing;
+      const y = L.IDLE.bottomRowY - Math.floor(i / L.IDLE.perRow) * 92;
+      mock.shadow(x, oy + y + 25, 23, 5, '#1a1410', 0.45);
+      mock.paint(standIns[i % standIns.length].px, FRAME, FRAME, MASTER, x - FRAME, oy + y - FRAME, SCALE);
+    }
+  });
+  return encodePNG(mock.w, mock.h, mock.rgba);
 }
 
 main();

@@ -94,6 +94,17 @@ class Bitmap {
     return this;
   }
 
+  // Like speckle(), but only over pixels that are already painted, so a
+  // shape's texture never spills past its edge.
+  speckleOver(x, y, w, h, c, density, seed) {
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        if (this.get(x + i, y + j) && hash(x + i, y + j, seed) < density) this.set(x + i, y + j, c);
+      }
+    }
+    return this;
+  }
+
   // Recolours already-painted pixels that match `test(colour, x, y)`.
   recolour(test, c) {
     for (let y = 0; y < this.h; y++) {

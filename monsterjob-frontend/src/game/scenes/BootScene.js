@@ -1,11 +1,31 @@
 import Phaser from 'phaser';
 import { preloadCreatureSprites } from '../creatureSprites';
 import { buildStar, ensureSparkTexture, createDetailPanel, layoutCreatures } from '../creatureRenderer';
+import { preloadRoomArt, hasRoomArt, drawRoomTiles, drawNineSlice, addStationProp } from '../roomArt';
+import {
+  ENTRANCES,
+  ENTRANCE_BOTTOM,
+  ENTRANCE_LABEL_Y,
+  IDLE,
+  IDLE_MAX,
+  PLANTS,
+  SHELF,
+  RUG,
+  SCONCES,
+  TIER_RUG,
+  TIER_SCONCES,
+  TIER_CABINET,
+  TIER_GOLD
+} from '../officeLayout';
 
 // Main Office (Lobby) - shows idle creatures only. Working creatures live in
-// their job-category room instead (OfficeRoomScene). Five clickable "doors"
-// along the wall let the player enter each category's room. Still fully
-// procedural (no image assets) - see README for what's still placeholder.
+// their job-category room instead (OfficeRoomScene). Five clickable
+// entrances along the wall let the player enter each category's room.
+//
+// With the code-drawn office art loaded (roomArt.js), this is the hub
+// described in officeLayout.js: building-style entrances, a plank floor,
+// and tier extras (rug, wall lamps, trophy cabinet, gold trim). Without it,
+// the original procedural office below is drawn instead.
 
 const CATEGORIES = [
   { key: 'Labor', color: 0x8f7a5a },
@@ -103,16 +123,14 @@ function drawOfficeBackground(scene, width, height, tier) {
     .setOrigin(0.5, 0);
 }
 
-// Small row of star icons on the wall - filled gold for each unlocked
-// achievement, dim outline for the rest. Purely a passive visual indicator;
-// clicking it shows a one-line summary via the shared detail panel, but the
-// actual Achievements list still lives in the React sidebar.
-function drawTrophyShelf(scene, width, unlocked, total, showDetail) {
+// Small row of star icons - filled gold for each unlocked achievement, dim
+// outline for the rest, centred on (centerX, y). Purely a passive visual
+// indicator; clicking it shows a one-line summary via the shared detail
+// panel, but the actual Achievements list still lives in the React sidebar.
+function drawTrophyShelf(scene, centerX, y, iconSpacing, unlocked, total, showDetail) {
   if (total === 0) return;
 
-  const iconSpacing = 20;
-  const startX = width / 2 - ((total - 1) * iconSpacing) / 2;
-  const y = 48;
+  const startX = centerX - ((total - 1) * iconSpacing) / 2;
 
   for (let i = 0; i < total; i++) {
     const isUnlocked = i < unlocked;
@@ -140,23 +158,111 @@ export default class BootScene extends Phaser.Scene {
 
   preload() {
     preloadCreatureSprites(this);
+    preloadRoomArt(this);
   }
 
   create() {
     const { width, height } = this.cameras.main;
+    ensureSparkTexture(this);
+    if (hasRoomArt(this, 'Office')) this.createHub(width, height);
+    else this.createProceduralOffice(width, height);
+  }
+
+  // The code-drawn hub (officeLayout.js).
+  createHub(width, height) {
+    const tier = this.registry.get('officeTier') || 1;
+    const idleCreatures = this.registry.get('officeIdle') || [];
+    const byCategory = this.registry.get('officeByCategory') || {};
+    const text = { fontFamily: 'monospace', color: '#f4ecd8', stroke: '#1a1410', strokeThickness: 3 };
+
+    drawRoomTiles(this, 'Office', width, height);
+    if (tier >= TIER_RUG) drawNineSlice(this, 'Office', 'rug', RUG);
+    if (tier >= TIER_SCONCES) SCONCES.forEach((s) => addStationProp(this, 'Office', 'sconce', s.x, s.bottom));
+
+    // Title plate; gold-framed from tier 20.
+    const title = this.add
+      .text(width / 2, 3, `MonsterJob Office · Tier ${tier}`, {
+        ...text,
+        fontSize: '11px',
+        color: '#e8a33d',
+        strokeThickness: 0,
+        backgroundColor: '#1a1410e6',
+        padding: { x: 8, y: 2 }
+      })
+      .setOrigin(0.5, 0)
+      .setDepth(20);
+    if (tier >= TIER_GOLD) {
+      this.add
+        .rectangle(title.x, title.y + title.height / 2, title.width + 4, title.height + 4)
+        .setStrokeStyle(2, 0xe8a33d)
+        .setDepth(21);
+    }
+
+    const { showDetail } = createDetailPanel(this, width, height);
+
+    // Entrances, each with a "N working" label; clicking one enters that
+    // category's room.
+    ENTRANCES.forEach(({ category, key, x }) => {
+      const count = (byCategory[category] || []).length;
+      const door = addStationProp(this, 'Office', key, x, ENTRANCE_BOTTOM).setInteractive({
+        pixelPerfect: true,
+        useHandCursor: true
+      });
+      const label = this.add
+        .text(x, ENTRANCE_LABEL_Y, `${category} · ${count}`, { ...text, fontSize: '8px', color: tier >= TIER_GOLD ? '#e8a33d' : '#f4ecd8' })
+        .setOrigin(0.5, 0);
+      const restColor = label.style.color;
+      door.on('pointerover', () => label.setColor('#e8a33d'));
+      door.on('pointerout', () => label.setColor(restColor));
+      door.on('pointerup', () => this.scene.start('OfficeRoomScene', { category }));
+    });
+
+    // Bottom strip: plants and the trophy shelf (a cabinet from tier 15).
+    PLANTS.forEach((p) => addStationProp(this, 'Office', 'plant', p.x, p.bottom));
+    addStationProp(this, 'Office', tier >= TIER_CABINET ? 'cabinet' : 'shelf', SHELF.x, SHELF.bottom);
+    drawTrophyShelf(
+      this,
+      SHELF.x,
+      SHELF.starY,
+      SHELF.starSpacing,
+      this.registry.get('unlockedAchievementCount') || 0,
+      this.registry.get('totalAchievementCount') || 0,
+      showDetail
+    );
+
+    if (idleCreatures.length === 0) {
+      this.add
+        .text(width / 2, 190, 'No idle creatures -\ncatch one, or check the\nentrances above for working ones', {
+          ...text,
+          fontSize: '10px',
+          align: 'center'
+        })
+        .setOrigin(0.5);
+      return;
+    }
+
+    layoutCreatures(this, idleCreatures, width, height, showDetail, {
+      startX: IDLE.startX,
+      spacing: IDLE.spacing,
+      rowY: IDLE.bottomRowY,
+      perRow: IDLE.perRow,
+      max: IDLE_MAX
+    });
+  }
+
+  // The original procedural office, used if the office art is missing.
+  createProceduralOffice(width, height) {
     const officeTier = this.registry.get('officeTier') || 1;
     const idleCreatures = this.registry.get('officeIdle') || [];
     const byCategory = this.registry.get('officeByCategory') || {};
 
     drawOfficeBackground(this, width, height, officeTier);
 
-    ensureSparkTexture(this);
     const { showDetail } = createDetailPanel(this, width, height);
 
     const unlockedAchievementCount = this.registry.get('unlockedAchievementCount') || 0;
     const totalAchievementCount = this.registry.get('totalAchievementCount') || 0;
-    drawTrophyShelf(this, width, unlockedAchievementCount, totalAchievementCount, showDetail);
-
+    drawTrophyShelf(this, width / 2, 48, 20, unlockedAchievementCount, totalAchievementCount, showDetail);
     // Five doors along the top of the floor, one per job category, each
     // showing how many creatures are currently working there. Clicking one
     // enters that category's room (OfficeRoomScene).
@@ -207,6 +313,6 @@ export default class BootScene extends Phaser.Scene {
       return;
     }
 
-    layoutCreatures(this, idleCreatures, width, height, showDetail, { rowY: height - 90 });
+    layoutCreatures(this, idleCreatures, width, height, showDetail, { rowY: height - 90, max: 12 });
   }
 }
