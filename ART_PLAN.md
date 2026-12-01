@@ -28,7 +28,7 @@ Each category room becomes a workplace. Working creatures stand at the station o
 
 **5. Batches**, each ending with two revisions, `npm run build`, a commit and a stop for your review: (1) plumbing — job data reaches the rooms, creatures work at grey placeholder stations, panning if B; (2) Labor room, the style pilot — nothing else starts until you approve it; (3) Craft, (4) Service, (5) Creative, (6) Combat; (7) Main Office hub — floor, five entrances, tier 5/10/15/20 extras, trophy shelf.
 
-**Decided:** option B, and Phase 2 runs before the remaining 13 creatures. **Batch 1 is done:** grey stations, creatures at their stations, panning, and "+N" overflow. **Batch 2 is done:** the Labor yard (dirt floor, plank wall, six props), approved. **Batches 3–4 are done:** the Craft workshop (floorboards, brick wall) and the Service lobby (stone tiles, blue wallpaper over panelling), six props each. Floor labels now have a dark outline so they read on any floor. Room art lives in `art-src/rooms/`; rooms without art keep the grey stations.
+**Decided:** option B, and Phase 2 runs before the remaining 13 creatures. **Done:** batch 1 (stations, panning, "+N") and the Labor, Craft and Service rooms (`art-src/rooms/`); rooms without art keep grey stations, and floor labels have a dark outline.
 
 ## Risks
 
