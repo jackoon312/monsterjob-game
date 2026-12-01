@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { preloadCreatureSprites } from '../creatureSprites';
 import { ensureSparkTexture, createDetailPanel, renderCreature } from '../creatureRenderer';
 import { layoutRoom, CELL_WIDTH, CELL_HEIGHT, WALL_HEIGHT, PROP_WIDTH, PROP_HEIGHT } from '../stations';
-import { preloadRoomArt, hasRoomArt, drawRoomTiles, hasStationProp, addStationProp } from '../roomArt';
+import { preloadRoomArt, hasRoomArt, drawRoomTiles, hasStationProp, addStationProp, decorKeys } from '../roomArt';
 
 // One reusable scene for all 5 job-category rooms (Labor, Service, Creative,
 // Craft, Combat) - which category to show is passed in via init(data) when
@@ -66,6 +66,17 @@ export default class OfficeRoomScene extends Phaser.Scene {
     const { showDetail } = createDetailPanel(this, viewWidth, height);
 
     room.cells.forEach((cell) => this.drawCell(cell, theme, jobsByName, showDetail));
+
+    // Decoration in any grid cell no station uses (only rooms with art).
+    if (this.hasArt) {
+      decorKeys(this.category).forEach((key, i) => {
+        const cell = room.freeCells[i];
+        if (!cell) return;
+        const bottom = cell.prop.y + PROP_HEIGHT / 2;
+        this.add.ellipse(cell.prop.x, bottom - 2, 92, 14, 0x1a1410, 0.3);
+        addStationProp(this, this.category, key, cell.prop.x, bottom);
+      });
+    }
 
     // Workers are drawn after every station so a creature is never hidden
     // behind the next cell's prop.

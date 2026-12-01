@@ -57,6 +57,12 @@ export function drawRoomTiles(scene, room, width, height) {
   }
 }
 
+// Decoration props are named decor<Something> in the manifest; a room
+// places them, in order, in grid cells no station uses.
+export function decorKeys(room) {
+  return Object.keys(manifest.rooms[room]?.propFrames || {}).filter((key) => key.startsWith('decor'));
+}
+
 export function hasStationProp(room, stationKey) {
   return manifest.rooms[room]?.propFrames?.[stationKey] !== undefined;
 }

@@ -165,7 +165,7 @@ function buildRooms(standIns) {
     });
     for (const key of stationKeys) if (!room.props[key]) problems.push(`no prop for station "${key}"`);
     for (const [key, p] of Object.entries(room.props)) {
-      if (!stationKeys.includes(key)) problems.push(`prop "${key}" is not a ${room.room} station`);
+      if (!stationKeys.includes(key) && !key.startsWith('decor')) problems.push(`prop "${key}" is neither a ${room.room} station nor decor<Name>`);
       if (p.w !== PROP_W || !PROP_SIZES.includes(p.h)) problems.push(`prop "${key}" is ${p.w}x${p.h}, expected 48x32 or 48x48`);
       if (p.clipped) problems.push(`prop "${key}" draws outside its bounds`);
       if (p.colours().size > PROP_COLOUR_LIMIT) problems.push(`prop "${key}" uses ${p.colours().size} colours, limit ${PROP_COLOUR_LIMIT}`);
@@ -215,9 +215,13 @@ function buildRooms(standIns) {
         mock.paint(t.px, TILE, TILE, ENV, col * TILE * SCALE, row * TILE * SCALE, SCALE, { flipX: !!(v & 256), flipY: !!(v & 512) });
       }
     }
-    layout.cells.forEach((cell) => {
-      if (!cell.prop) return;
-      const p = room.props[cell.station.key];
+    const decor = keys.filter((k) => k.startsWith('decor'));
+    const placed = [
+      ...layout.cells.filter((cell) => cell.prop).map((cell) => [cell, cell.station.key]),
+      ...decor.map((k, i) => [layout.freeCells[i], k]).filter(([cell]) => cell)
+    ];
+    placed.forEach(([cell, key]) => {
+      const p = room.props[key];
       const bottom = cell.prop.y + PROP_HEIGHT / 2;
       mock.shadow(cell.prop.x, bottom - 2, 46, 7, '#1a1410', 0.3);
       mock.paint(p.px, p.w, p.h, ENV, cell.prop.x - (p.w * SCALE) / 2, bottom - p.h * SCALE, SCALE);

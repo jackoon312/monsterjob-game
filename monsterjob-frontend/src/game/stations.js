@@ -77,9 +77,11 @@ export function stationForJob(category, jobName) {
 
 // Works out where everything in one room goes. `creatures` are the working
 // creatures in that category, each carrying `currentJobName` (attached by
-// OfficePage). Returns the room's width and one entry per cell:
+// OfficePage). Returns the room's width, one entry per used cell:
 //   { station, isFloor, x, y, prop: {x, y} | null, workers: [{creature, x, y}], overflow }
-// where overflow is how many workers did not fit on the cell's spots.
+// where overflow is how many workers did not fit on the cell's spots, and
+// `freeCells` - grid cells left over (e.g. Combat has five stations in a
+// six-cell room) as { x, y, prop: {x, y} }, where a room may put decoration.
 export function layoutRoom(category, creatures) {
   const stations = STATIONS[category] || [];
   const byStation = new Map(stations.map((station) => [station.key, []]));
@@ -118,5 +120,12 @@ export function layoutRoom(category, creatures) {
     };
   });
 
-  return { width, cells };
+  const freeCells = [];
+  for (let index = cells.length; index < columns * ROWS; index++) {
+    const x = Math.floor(index / ROWS) * CELL_WIDTH;
+    const y = WALL_HEIGHT + (index % ROWS) * CELL_HEIGHT;
+    freeCells.push({ x, y, prop: { x: x + PROP_POS.x, y: y + PROP_POS.y } });
+  }
+
+  return { width, cells, freeCells };
 }
