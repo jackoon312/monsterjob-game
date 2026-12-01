@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { preloadCreatureSprites } from '../creatureSprites';
 import { preloadRoomArt } from '../roomArt';
+import { preloadPixelFont, addLabel } from '../pixelText';
 
 // Second real scene from the design doc's 8-scene list (Boot/Menu/Game/
 // Office/Job/CreatureDetail/Equipment/Achievements). Simple title screen
@@ -15,6 +16,7 @@ export default class MenuScene extends Phaser.Scene {
   preload() {
     preloadCreatureSprites(this);
     preloadRoomArt(this); // start early, so the first room visit has it
+    preloadPixelFont(this);
   }
 
   create() {
@@ -28,35 +30,16 @@ export default class MenuScene extends Phaser.Scene {
     this.add.triangle(width - 70, 60, 0, 24, 20, 24, 10, -12, 0xe8643d, 0.25);
     this.add.circle(width - 50, height - 70, 10, 0xb06be8, 0.25);
 
-    this.add
-      .text(width / 2, height / 2 - 50, 'MonsterJob', {
-        fontFamily: 'monospace',
-        fontSize: '32px',
-        color: '#e8a33d'
-      })
-      .setOrigin(0.5);
+    addLabel(this, width / 2, height / 2 - 50, 'MonsterJob', { color: '#e8a33d', scale: 4, origin: [0.5, 0.5] });
 
-    this.add
-      .text(width / 2, height / 2 - 12, 'clock in your creatures', {
-        fontFamily: 'monospace',
-        fontSize: '11px',
-        color: '#f4ecd8'
-      })
-      .setOrigin(0.5)
-      .setAlpha(0.75);
+    addLabel(this, width / 2, height / 2 - 12, 'clock in your creatures', { origin: [0.5, 0.5] }).setAlpha(0.75);
 
     const startButton = this.add
       .rectangle(width / 2, height / 2 + 50, 140, 40, 0xe8a33d)
       .setStrokeStyle(2, 0x8a5a1a)
       .setInteractive({ useHandCursor: true });
 
-    const startLabel = this.add
-      .text(width / 2, height / 2 + 50, 'Start', {
-        fontFamily: 'monospace',
-        fontSize: '14px',
-        color: '#2b2118'
-      })
-      .setOrigin(0.5);
+    addLabel(this, width / 2, height / 2 + 50, 'Start', { scale: 2, origin: [0.5, 0.5], depth: 1 });
 
     startButton.on('pointerover', () => startButton.setFillStyle(0xc8842a));
     startButton.on('pointerout', () => startButton.setFillStyle(0xe8a33d));
@@ -65,8 +48,9 @@ export default class MenuScene extends Phaser.Scene {
     });
 
     // Gentle pulse on the button so it reads as clickable even before hover
+    // (the button only: scaling the pixel-font label would blur its pixels)
     this.tweens.add({
-      targets: [startButton, startLabel],
+      targets: startButton,
       scale: 1.05,
       duration: 800,
       yoyo: true,

@@ -4,6 +4,7 @@
 // and don't duplicate ~150 lines of shape/animation code.
 
 import { createCreatureSprite } from './creatureSprites';
+import { addLabel } from './pixelText';
 
 // Sprites are drawn at 32x32 and shown at 2x, so one art pixel is always a
 // 2x2 block of canvas pixels. Everything attached to a sprite (ground ring,
@@ -167,26 +168,13 @@ export function createDetailPanel(scene, width, height) {
     .setDepth(1000)
     .setScrollFactor(0)
     .setVisible(false);
-  const detailText = scene.add
-    .text(20, panelY, '', {
-      fontFamily: 'monospace',
-      fontSize: '9px',
-      color: '#f4ecd8',
-      lineSpacing: 4
-    })
-    .setOrigin(0, 0.5)
-    .setDepth(1001)
-    .setScrollFactor(0)
-    .setVisible(false);
-  const detailClose = scene.add
-    .text(width - 20, panelY - panelHeight / 2 + 8, '[x]', {
-      fontFamily: 'monospace',
-      fontSize: '10px',
-      color: '#e8a33d'
-    })
-    .setOrigin(1, 0.5)
-    .setDepth(1001)
-    .setScrollFactor(0)
+  const detailText = addLabel(scene, 20, panelY, '', { origin: [0, 0.5], lineGap: 4, depth: 1001, fixed: true }).setVisible(false);
+  const detailClose = addLabel(scene, width - 20, panelY - panelHeight / 2 + 8, '[x]', {
+    color: '#e8a33d',
+    origin: [1, 0.5],
+    depth: 1001,
+    fixed: true
+  })
     .setVisible(false)
     .setInteractive({ useHandCursor: true });
 
@@ -198,7 +186,7 @@ export function createDetailPanel(scene, width, height) {
   detailClose.on('pointerdown', hideDetail);
 
   const showDetail = (text) => {
-    detailText.setText(text);
+    detailText.setLabelText(text);
     detailBg.setVisible(true);
     detailText.setVisible(true);
     detailClose.setVisible(true);
@@ -436,20 +424,13 @@ export function renderCreature(scene, creature, x, y, index, showDetail, options
   }
 
   const name = shortName(creature.nickname || 'Unnamed');
-  // Dark outline round the text keeps the name readable on light floors.
-  const labelStyle = {
-    fontFamily: 'monospace',
-    fontSize: '9px',
-    color: isWorking ? '#e8a33d' : '#f4ecd8',
-    align: 'center',
-    stroke: '#1a1410',
-    strokeThickness: 3
-  };
+  // The pixel font's baked dark outline keeps the name readable on any floor.
+  const labelColor = isWorking ? '#e8a33d' : '#f4ecd8';
   if (sprite) {
-    scene.add.text(x, y + SPRITE_LABEL_Y, name, labelStyle).setOrigin(0.5, 0);
+    addLabel(scene, x, y + SPRITE_LABEL_Y, name, { color: labelColor, origin: [0.5, 0], align: 'center' });
   } else {
     const suffix = isWorking && showWorkingBadge ? '\n(working)' : '';
-    scene.add.text(x, y + 30, name + suffix, labelStyle).setOrigin(0.5);
+    addLabel(scene, x, y + 30, name + suffix, { color: labelColor, origin: [0.5, 0.5], align: 'center' });
   }
 }
 
@@ -469,16 +450,12 @@ export function layoutCreatures(scene, creatures, width, height, showDetail, opt
     const last = shown.length - 1;
     const x = startX + (last % perRow) * spacing;
     const y = rowY - Math.floor(last / perRow) * ROW_SPACING;
-    scene.add
-      .text(x + 40, y, `+${creatures.length - shown.length}`, {
-        fontFamily: 'monospace',
-        fontSize: '9px',
-        color: '#1a1410',
-        backgroundColor: '#e8a33d',
-        padding: { x: 3, y: 1 }
-      })
-      .setOrigin(0.5)
-      .setDepth(50);
+    addLabel(scene, x + 40, y, `+${creatures.length - shown.length}`, {
+      color: '#e8a33d',
+      origin: [0.5, 0.5],
+      depth: 50,
+      plate: { color: '#1a1410', alpha: 0.95, padX: 3, padY: 2, stroke: '#e8a33d' }
+    });
   }
 
   shown.forEach((creature, index) => {

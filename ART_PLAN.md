@@ -7,7 +7,10 @@ Rules are in `CLAUDE.md`. All art is drawn by code in `art-src/`; `node art-src/
 - **Phase 0, pipeline:** done.
 - **Phase 1, creatures:** done, all 24. No species falls back to the old polygon any more (it remains only as a safety net if a sheet fails to load). Species without a sheet keep the old polygon.
 - **Phase 2, tycoon rooms:** done (all seven batches).
-- **Next: Phase 3, canvas UI** (gear icons, trophy stars, panel frames, title logo, pixel font) and **Phase 4, React icons** (coin, trophy, lock, the 15 equipment items): not started.
+- **Phase 3, canvas UI:** in four review batches: (1) pixel font — **done**; (2) panel, plate and button frames; (3) icons: gear slots, trophy stars, working badge, sparkle particles; (4) title screen and logo.
+- **Phase 4, React icons** (coin, trophy, lock, the 15 equipment items): not started.
+
+**Pixel font** (`art-src/ui/font.js`): 59 glyphs, capitals only, 4×5 pixels (M, V, W 5 wide), with a dark outline baked in so it reads on any floor. Labels use it at 1x so long names still fit their 70px column; titles at 2x match the art's pixels. Every canvas label goes through `src/game/pixelText.js`, which falls back to plain monospace text if the font fails to load.
 
 ## Creature spec (Phase 1)
 

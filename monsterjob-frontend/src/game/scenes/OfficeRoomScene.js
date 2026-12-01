@@ -3,6 +3,7 @@ import { preloadCreatureSprites } from '../creatureSprites';
 import { ensureSparkTexture, createDetailPanel, renderCreature } from '../creatureRenderer';
 import { layoutRoom, CELL_WIDTH, CELL_HEIGHT, WALL_HEIGHT, PROP_WIDTH, PROP_HEIGHT } from '../stations';
 import { preloadRoomArt, hasRoomArt, drawRoomTiles, hasStationProp, addStationProp, decorKeys } from '../roomArt';
+import { preloadPixelFont, addLabel } from '../pixelText';
 
 // One reusable scene for all 5 job-category rooms (Labor, Service, Creative,
 // Craft, Combat) - which category to show is passed in via init(data) when
@@ -26,10 +27,6 @@ const CATEGORY_THEME = {
   Combat: { wall: 0x3a1f1f, floor: [0x492626, 0x522c2c], accent: 0xe8643d, label: 'Combat Arena' }
 };
 
-const TEXT = { fontFamily: 'monospace', color: '#f4ecd8' };
-// Labels drawn straight onto the floor get a dark outline so they stay
-// readable on every room's floor, light or dark.
-const FLOOR_TEXT = { ...TEXT, stroke: '#1a1410', strokeThickness: 3 };
 const PAN_STEP = CELL_WIDTH; // one column of stations per arrow click
 const DRAG_THRESHOLD = 4; // px of pointer travel before a press counts as a drag
 
@@ -45,6 +42,7 @@ export default class OfficeRoomScene extends Phaser.Scene {
   preload() {
     preloadCreatureSprites(this);
     preloadRoomArt(this);
+    preloadPixelFont(this);
   }
 
   create() {
@@ -89,17 +87,14 @@ export default class OfficeRoomScene extends Phaser.Scene {
     });
 
     if (creatures.length === 0) {
-      this.add
-        .text(viewWidth / 2, height / 2 + 20, `No creatures working in\n${theme.label} right now`, {
-          ...TEXT,
-          fontSize: '11px',
-          align: 'center',
-          backgroundColor: '#1a1410cc',
-          padding: { x: 8, y: 6 }
-        })
-        .setOrigin(0.5)
-        .setScrollFactor(0)
-        .setDepth(900);
+      addLabel(this, viewWidth / 2, height / 2 + 20, `No creatures working in\n${theme.label} right now`, {
+        origin: [0.5, 0.5],
+        align: 'center',
+        lineGap: 3,
+        depth: 900,
+        fixed: true,
+        plate: { alpha: 0.8, padX: 8, padY: 6 }
+      });
     }
 
     this.setUpCamera(theme);
@@ -130,7 +125,7 @@ export default class OfficeRoomScene extends Phaser.Scene {
       this.add
         .rectangle(cell.x + CELL_WIDTH / 2, cell.y + CELL_HEIGHT / 2, CELL_WIDTH - 12, CELL_HEIGHT - 12)
         .setStrokeStyle(1, theme.accent, 0.5);
-      this.add.text(cell.x + 12, cell.y + 8, station.label, { ...FLOOR_TEXT, fontSize: '8px' }).setAlpha(0.8);
+      addLabel(this, cell.x + 12, cell.y + 8, station.label).setAlpha(0.8);
       return;
     }
 
@@ -154,12 +149,10 @@ export default class OfficeRoomScene extends Phaser.Scene {
       this.add.rectangle(cell.prop.x, cell.prop.y - PROP_HEIGHT / 2 + 4, PROP_WIDTH - 4, 6, theme.accent);
     }
 
-    const label = this.add
-      .text(cell.prop.x, bottom + 4, station.label, { ...FLOOR_TEXT, fontSize: '8px', align: 'center' })
-      .setOrigin(0.5, 0);
+    const label = addLabel(this, cell.prop.x, bottom + 4, station.label, { origin: [0.5, 0], align: 'center' });
 
-    prop.on('pointerover', () => label.setColor('#e8a33d'));
-    prop.on('pointerout', () => label.setColor('#f4ecd8'));
+    prop.on('pointerover', () => label.setLabelColor('#e8a33d'));
+    prop.on('pointerout', () => label.setLabelColor('#f4ecd8'));
     prop.on('pointerup', () => {
       if (this.dragged) return;
       showDetail(stationSummaryText(station, jobsByName, cell));
@@ -167,20 +160,16 @@ export default class OfficeRoomScene extends Phaser.Scene {
   }
 
   // "+N" bubble on the last standing spot when more creatures work at a
-  // station than it has spots for. Gold in every room, so it stands out on
-  // any floor.
+  // station than it has spots for: gold text on a dark, gold-rimmed plate,
+  // so it stands out on any floor.
   drawOverflow(cell) {
     const last = cell.workers[cell.workers.length - 1];
-    this.add
-      .text(last.x + 24, last.y - 30, `+${cell.overflow}`, {
-        ...TEXT,
-        fontSize: '9px',
-        color: '#1a1410',
-        backgroundColor: '#e8a33d',
-        padding: { x: 3, y: 1 }
-      })
-      .setOrigin(0.5)
-      .setDepth(50);
+    addLabel(this, last.x + 24, last.y - 30, `+${cell.overflow}`, {
+      color: '#e8a33d',
+      origin: [0.5, 0.5],
+      depth: 50,
+      plate: { color: '#1a1410', alpha: 0.95, padX: 3, padY: 2, stroke: '#e8a33d' }
+    });
   }
 
   // ---- panning ------------------------------------------------------------
@@ -234,18 +223,15 @@ export default class OfficeRoomScene extends Phaser.Scene {
     const { height } = this.cameras.main;
     const fixed = (obj, depth = 800) => obj.setScrollFactor(0).setDepth(depth);
 
-    // Dark plate behind the title so it stays readable over the wall art.
-    fixed(
-      this.add
-        .text(this.viewWidth / 2, 7, theme.label, {
-          ...TEXT,
-          fontSize: '13px',
-          color: '#e8a33d',
-          backgroundColor: '#1a1410d9',
-          padding: { x: 8, y: 3 }
-        })
-        .setOrigin(0.5, 0)
-    );
+    // Title at 2x, on a dark plate so it stays readable over the wall art.
+    addLabel(this, this.viewWidth / 2, 8, theme.label, {
+      color: '#e8a33d',
+      scale: 2,
+      origin: [0.5, 0],
+      depth: 800,
+      fixed: true,
+      plate: { alpha: 0.85, padX: 8, padY: 4 }
+    });
 
     const backButton = fixed(
       this.add
@@ -253,7 +239,7 @@ export default class OfficeRoomScene extends Phaser.Scene {
         .setStrokeStyle(2, theme.accent)
         .setInteractive({ useHandCursor: true })
     );
-    fixed(this.add.text(40, 20, '< Office', { ...TEXT, fontSize: '9px' }).setOrigin(0.5), 801);
+    addLabel(this, 40, 20, '< Office', { origin: [0.5, 0.5], depth: 801, fixed: true });
     backButton.on('pointerover', () => backButton.setAlpha(1));
     backButton.on('pointerout', () => backButton.setAlpha(0.85));
     backButton.on('pointerup', () => this.scene.start('BootScene'));
@@ -268,7 +254,7 @@ export default class OfficeRoomScene extends Phaser.Scene {
           .setStrokeStyle(2, theme.accent)
           .setInteractive({ useHandCursor: true })
       );
-      const label = fixed(this.add.text(x, arrowY, glyph, { ...TEXT, fontSize: '14px' }).setOrigin(0.5), 801);
+      const label = addLabel(this, x, arrowY, glyph, { scale: 2, origin: [0.5, 0.5], depth: 801, fixed: true });
       button.on('pointerover', () => button.setAlpha(1));
       button.on('pointerout', () => button.setAlpha(0.8));
       button.on('pointerup', () => this.panBy(dx));

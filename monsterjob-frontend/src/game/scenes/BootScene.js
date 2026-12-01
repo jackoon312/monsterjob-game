@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { preloadCreatureSprites } from '../creatureSprites';
 import { buildStar, ensureSparkTexture, createDetailPanel, layoutCreatures } from '../creatureRenderer';
 import { preloadRoomArt, hasRoomArt, drawRoomTiles, drawNineSlice, addStationProp } from '../roomArt';
+import { preloadPixelFont, addLabel } from '../pixelText';
 import {
   ENTRANCES,
   ENTRANCE_BOTTOM,
@@ -159,6 +160,7 @@ export default class BootScene extends Phaser.Scene {
   preload() {
     preloadCreatureSprites(this);
     preloadRoomArt(this);
+    preloadPixelFont(this);
   }
 
   create() {
@@ -173,30 +175,19 @@ export default class BootScene extends Phaser.Scene {
     const tier = this.registry.get('officeTier') || 1;
     const idleCreatures = this.registry.get('officeIdle') || [];
     const byCategory = this.registry.get('officeByCategory') || {};
-    const text = { fontFamily: 'monospace', color: '#f4ecd8', stroke: '#1a1410', strokeThickness: 3 };
 
     drawRoomTiles(this, 'Office', width, height);
     if (tier >= TIER_RUG) drawNineSlice(this, 'Office', 'rug', RUG);
     if (tier >= TIER_SCONCES) SCONCES.forEach((s) => addStationProp(this, 'Office', 'sconce', s.x, s.bottom));
 
-    // Title plate; gold-framed from tier 20.
-    const title = this.add
-      .text(width / 2, 3, `MonsterJob Office · Tier ${tier}`, {
-        ...text,
-        fontSize: '11px',
-        color: '#e8a33d',
-        strokeThickness: 0,
-        backgroundColor: '#1a1410e6',
-        padding: { x: 8, y: 2 }
-      })
-      .setOrigin(0.5, 0)
-      .setDepth(20);
-    if (tier >= TIER_GOLD) {
-      this.add
-        .rectangle(title.x, title.y + title.height / 2, title.width + 4, title.height + 4)
-        .setStrokeStyle(2, 0xe8a33d)
-        .setDepth(21);
-    }
+    // Title at 2x on a dark plate; the plate is gold-framed from tier 20.
+    addLabel(this, width / 2, 5, `MonsterJob Office · Tier ${tier}`, {
+      color: '#e8a33d',
+      scale: 2,
+      origin: [0.5, 0],
+      depth: 20,
+      plate: { alpha: 0.9, padX: 8, padY: 3, stroke: tier >= TIER_GOLD ? '#e8a33d' : null }
+    });
 
     const { showDetail } = createDetailPanel(this, width, height);
 
@@ -208,12 +199,10 @@ export default class BootScene extends Phaser.Scene {
         pixelPerfect: true,
         useHandCursor: true
       });
-      const label = this.add
-        .text(x, ENTRANCE_LABEL_Y, `${category} · ${count}`, { ...text, fontSize: '8px', color: tier >= TIER_GOLD ? '#e8a33d' : '#f4ecd8' })
-        .setOrigin(0.5, 0);
-      const restColor = label.style.color;
-      door.on('pointerover', () => label.setColor('#e8a33d'));
-      door.on('pointerout', () => label.setColor(restColor));
+      const restColor = tier >= TIER_GOLD ? '#e8a33d' : '#f4ecd8';
+      const label = addLabel(this, x, ENTRANCE_LABEL_Y, `${category} · ${count}`, { color: restColor, origin: [0.5, 0] });
+      door.on('pointerover', () => label.setLabelColor('#e8a33d'));
+      door.on('pointerout', () => label.setLabelColor(restColor));
       door.on('pointerup', () => this.scene.start('OfficeRoomScene', { category }));
     });
 
@@ -231,13 +220,11 @@ export default class BootScene extends Phaser.Scene {
     );
 
     if (idleCreatures.length === 0) {
-      this.add
-        .text(width / 2, 190, 'No idle creatures -\ncatch one, or check the\nentrances above for working ones', {
-          ...text,
-          fontSize: '10px',
-          align: 'center'
-        })
-        .setOrigin(0.5);
+      addLabel(this, width / 2, 190, 'No idle creatures -\ncatch one, or check the\nentrances above for working ones', {
+        origin: [0.5, 0.5],
+        align: 'center',
+        lineGap: 3
+      });
       return;
     }
 
