@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { preloadCreatureSprites } from '../creatureSprites';
 import { ensureSparkTexture, createDetailPanel, renderCreature } from '../creatureRenderer';
 import { layoutRoom, CELL_WIDTH, CELL_HEIGHT, WALL_HEIGHT, PROP_WIDTH, PROP_HEIGHT } from '../stations';
+import { preloadRoomArt, hasRoomArt, drawRoomTiles, hasStationProp, addStationProp } from '../roomArt';
 
 // One reusable scene for all 5 job-category rooms (Labor, Service, Creative,
 // Craft, Combat) - which category to show is passed in via init(data) when
@@ -11,7 +12,8 @@ import { layoutRoom, CELL_WIDTH, CELL_HEIGHT, WALL_HEIGHT, PROP_WIDTH, PROP_HEIG
 // pans sideways: drag the floor, or use the arrow buttons. Each working
 // creature (from the registry's officeByCategory, kept up to date by
 // PhaserGame.jsx) stands at the station of the job it is doing and plays its
-// work animation. Stations are grey placeholders until the room art lands.
+// work animation. Rooms with code-drawn art (roomArt.js) show their tiles
+// and station props; the others keep grey placeholder stations.
 //
 // PhaserGame.jsx restarts this scene on every data change, so the pan
 // position is kept in the registry per category and restored in create().
@@ -39,6 +41,7 @@ export default class OfficeRoomScene extends Phaser.Scene {
 
   preload() {
     preloadCreatureSprites(this);
+    preloadRoomArt(this);
   }
 
   create() {
@@ -52,7 +55,9 @@ export default class OfficeRoomScene extends Phaser.Scene {
     this.roomWidth = room.width;
     this.viewWidth = viewWidth;
 
-    this.drawRoomBackground(room.width, height, theme);
+    this.hasArt = hasRoomArt(this, this.category);
+    if (this.hasArt) drawRoomTiles(this, this.category, room.width, height);
+    else this.drawRoomBackground(room.width, height, theme);
 
     ensureSparkTexture(this);
     const { showDetail } = createDetailPanel(this, viewWidth, height);
@@ -66,7 +71,7 @@ export default class OfficeRoomScene extends Phaser.Scene {
       cell.workers.forEach(({ creature, x, y }) => {
         renderCreature(this, creature, x, y, index++, showDetail, { showWorkingBadge: false });
       });
-      if (cell.overflow > 0) this.drawOverflow(cell, theme);
+      if (cell.overflow > 0) this.drawOverflow(cell);
     });
 
     if (creatures.length === 0) {
@@ -115,20 +120,32 @@ export default class OfficeRoomScene extends Phaser.Scene {
       return;
     }
 
-    const prop = this.add
-      .rectangle(cell.prop.x, cell.prop.y, PROP_WIDTH, PROP_HEIGHT, 0x6e6862)
-      .setStrokeStyle(2, 0x1a1410)
-      .setInteractive({ useHandCursor: true });
-    // A strip of the room's accent colour on top, so placeholders read as
-    // belonging to this room until the real props are drawn.
-    this.add.rectangle(cell.prop.x, cell.prop.y - PROP_HEIGHT / 2 + 4, PROP_WIDTH - 4, 6, theme.accent);
+    const bottom = cell.prop.y + PROP_HEIGHT / 2;
+    let prop;
+    if (this.hasArt && hasStationProp(this.category, station.key)) {
+      // Ground shadow under the prop, then the prop itself; only its drawn
+      // pixels are clickable, not the transparent corners of its frame.
+      this.add.ellipse(cell.prop.x, bottom - 2, 92, 14, 0x1a1410, 0.3);
+      prop = addStationProp(this, this.category, station.key, cell.prop.x, bottom).setInteractive({
+        pixelPerfect: true,
+        useHandCursor: true
+      });
+    } else {
+      prop = this.add
+        .rectangle(cell.prop.x, cell.prop.y, PROP_WIDTH, PROP_HEIGHT, 0x6e6862)
+        .setStrokeStyle(2, 0x1a1410)
+        .setInteractive({ useHandCursor: true });
+      // A strip of the room's accent colour on top, so placeholders read as
+      // belonging to this room until the real props are drawn.
+      this.add.rectangle(cell.prop.x, cell.prop.y - PROP_HEIGHT / 2 + 4, PROP_WIDTH - 4, 6, theme.accent);
+    }
 
-    this.add
-      .text(cell.prop.x, cell.prop.y + PROP_HEIGHT / 2 + 4, station.label, { ...TEXT, fontSize: '8px', align: 'center' })
+    const label = this.add
+      .text(cell.prop.x, bottom + 4, station.label, { ...TEXT, fontSize: '8px', align: 'center' })
       .setOrigin(0.5, 0);
 
-    prop.on('pointerover', () => prop.setFillStyle(0x7d7770));
-    prop.on('pointerout', () => prop.setFillStyle(0x6e6862));
+    prop.on('pointerover', () => label.setColor('#e8a33d'));
+    prop.on('pointerout', () => label.setColor('#f4ecd8'));
     prop.on('pointerup', () => {
       if (this.dragged) return;
       showDetail(stationSummaryText(station, jobsByName, cell));
@@ -136,15 +153,16 @@ export default class OfficeRoomScene extends Phaser.Scene {
   }
 
   // "+N" bubble on the last standing spot when more creatures work at a
-  // station than it has spots for.
-  drawOverflow(cell, theme) {
+  // station than it has spots for. Gold in every room, so it stands out on
+  // any floor.
+  drawOverflow(cell) {
     const last = cell.workers[cell.workers.length - 1];
     this.add
       .text(last.x + 24, last.y - 30, `+${cell.overflow}`, {
         ...TEXT,
         fontSize: '9px',
         color: '#1a1410',
-        backgroundColor: '#' + theme.accent.toString(16).padStart(6, '0'),
+        backgroundColor: '#e8a33d',
         padding: { x: 3, y: 1 }
       })
       .setOrigin(0.5)
@@ -202,7 +220,18 @@ export default class OfficeRoomScene extends Phaser.Scene {
     const { height } = this.cameras.main;
     const fixed = (obj, depth = 800) => obj.setScrollFactor(0).setDepth(depth);
 
-    fixed(this.add.text(this.viewWidth / 2, 8, theme.label, { ...TEXT, fontSize: '13px', color: '#e8a33d' }).setOrigin(0.5, 0));
+    // Dark plate behind the title so it stays readable over the wall art.
+    fixed(
+      this.add
+        .text(this.viewWidth / 2, 7, theme.label, {
+          ...TEXT,
+          fontSize: '13px',
+          color: '#e8a33d',
+          backgroundColor: '#1a1410d9',
+          padding: { x: 8, y: 3 }
+        })
+        .setOrigin(0.5, 0)
+    );
 
     const backButton = fixed(
       this.add

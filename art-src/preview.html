@@ -30,6 +30,7 @@
   <label><input type="checkbox" id="light"> Light background</label>
 </p>
 <div id="creatures"></div>
+<div id="rooms"></div>
 
 <script src="preview-data.js"></script>
 <script>
@@ -91,6 +92,21 @@
       root.appendChild(sheet);
     };
     img.src = art.sheets[name];
+  });
+
+  // Room mock-ups: the whole room at in-game size, with stand-in creatures
+  // at the stations (idle pose; in the game they play the work animation).
+  Object.keys(art.rooms || {}).forEach(function (name) {
+    var rooms = document.getElementById('rooms');
+    var h2 = document.createElement('h2');
+    h2.textContent = name + ' room (in-game size; the game shows 480px of it at a time and pans)';
+    rooms.appendChild(h2);
+    var img = new Image();
+    img.src = art.rooms[name];
+    img.style.imageRendering = 'pixelated';
+    img.style.maxWidth = '100%';
+    img.style.display = 'block';
+    rooms.appendChild(img);
   });
 
   var paused = document.getElementById('paused');
