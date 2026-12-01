@@ -46,7 +46,10 @@ const ENV = {
   potion: '#7d5a9a',
 
   // Light warm grey: lobby floor tiles, shadows on cream cloth and paper
-  tile: '#b9b1a3'
+  tile: '#b9b1a3',
+
+  // Studio carpet and shading on purple fabric
+  potionDark: '#5e4475'
 };
 
 if (Object.keys(ENV).length > 32) throw new Error('Environment palette exceeds 32 colours');
