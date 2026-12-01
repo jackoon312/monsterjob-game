@@ -32,7 +32,18 @@ const ENV = {
   coal: '#2c2826',
   hay: '#b8995a',
   cream: '#e6dcc4',
-  brick: '#8f4a3a'
+  brick: '#8f4a3a',
+  brickDark: '#6e3a2e',
+
+  // Indoor floorboards: darker than prop wood so props stand out on them
+  boardDark: '#4f3a2b',
+  board: '#5e4634',
+  boardLight: '#6f5440',
+
+  // Fire glow (forge, kiln, oven, lamp) and potions
+  ember: '#d9783a',
+  emberLight: '#f2b45a',
+  potion: '#7d5a9a'
 };
 
 if (Object.keys(ENV).length > 32) throw new Error('Environment palette exceeds 32 colours');

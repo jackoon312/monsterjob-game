@@ -6,6 +6,7 @@
 // top-down (top faces lighter than front faces), light from the top-left,
 // at most 8 colours each, with a 1px free margin for the outline.
 const { Bitmap, hash } = require('../lib/bitmap');
+const { splitWall, FLIP_X, FLIP_Y } = require('../lib/roomKit');
 
 // ---- tiles (16x16) --------------------------------------------------------
 
@@ -88,24 +89,12 @@ const WALL_TOOL = wall(4)
   .fill(7, 20, 3, 5, 'metal')
   .vline(7, 20, 4, 'metalLight');
 
-const split = (b) => {
-  const top = new Bitmap(16, 16);
-  const bottom = new Bitmap(16, 16);
-  for (let y = 0; y < 32; y++) for (let x = 0; x < 16; x++) {
-    const c = b.get(x, y);
-    if (c) (y < 16 ? top : bottom).set(x, y % 16, c);
-  }
-  return [top, bottom];
-};
-
 // Tileset order. Wall variants are stored as top/bottom pairs.
-const TILES = [FLOOR, FLOOR_PEBBLES, FLOOR_TUFT, FLOOR_EDGE, ...[WALL, WALL_POST, WALL_WINDOW, WALL_TOOL].flatMap(split)];
+const TILES = [FLOOR, FLOOR_PEBBLES, FLOOR_TUFT, FLOOR_EDGE, ...[WALL, WALL_POST, WALL_WINDOW, WALL_TOOL].flatMap(splitWall)];
 const T = { floor: 0, pebbles: 1, tuft: 2, edge: 3, wall: 4, post: 6, window: 8, tool: 10 };
 
 // Which tile goes where. Values are tile index | flipX << 8 | flipY << 9;
 // plain floor tiles are flipped at random to hide the repeat.
-const FLIP_X = 1 << 8;
-const FLIP_Y = 1 << 9;
 function grid(cols, rows) {
   const out = [];
   for (let row = 0; row < rows; row++) {
