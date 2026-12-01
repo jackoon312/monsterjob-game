@@ -27,6 +27,9 @@ const CATEGORY_THEME = {
 };
 
 const TEXT = { fontFamily: 'monospace', color: '#f4ecd8' };
+// Labels drawn straight onto the floor get a dark outline so they stay
+// readable on every room's floor, light or dark.
+const FLOOR_TEXT = { ...TEXT, stroke: '#1a1410', strokeThickness: 3 };
 const PAN_STEP = CELL_WIDTH; // one column of stations per arrow click
 const DRAG_THRESHOLD = 4; // px of pointer travel before a press counts as a drag
 
@@ -116,7 +119,7 @@ export default class OfficeRoomScene extends Phaser.Scene {
       this.add
         .rectangle(cell.x + CELL_WIDTH / 2, cell.y + CELL_HEIGHT / 2, CELL_WIDTH - 12, CELL_HEIGHT - 12)
         .setStrokeStyle(1, theme.accent, 0.5);
-      this.add.text(cell.x + 12, cell.y + 8, station.label, { ...TEXT, fontSize: '8px' }).setAlpha(0.8);
+      this.add.text(cell.x + 12, cell.y + 8, station.label, { ...FLOOR_TEXT, fontSize: '8px' }).setAlpha(0.8);
       return;
     }
 
@@ -141,7 +144,7 @@ export default class OfficeRoomScene extends Phaser.Scene {
     }
 
     const label = this.add
-      .text(cell.prop.x, bottom + 4, station.label, { ...TEXT, fontSize: '8px', align: 'center' })
+      .text(cell.prop.x, bottom + 4, station.label, { ...FLOOR_TEXT, fontSize: '8px', align: 'center' })
       .setOrigin(0.5, 0);
 
     prop.on('pointerover', () => label.setColor('#e8a33d'));

@@ -28,6 +28,12 @@ class Bitmap {
     return this;
   }
 
+  // Makes a pixel transparent again (e.g. to round off a corner).
+  clear(x, y) {
+    if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.px[y * this.w + x] = null;
+    return this;
+  }
+
   fill(x, y, w, h, c) {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c);
     return this;

@@ -43,7 +43,10 @@ const ENV = {
   // Fire glow (forge, kiln, oven, lamp) and potions
   ember: '#d9783a',
   emberLight: '#f2b45a',
-  potion: '#7d5a9a'
+  potion: '#7d5a9a',
+
+  // Light warm grey: lobby floor tiles, shadows on cream cloth and paper
+  tile: '#b9b1a3'
 };
 
 if (Object.keys(ENV).length > 32) throw new Error('Environment palette exceeds 32 colours');

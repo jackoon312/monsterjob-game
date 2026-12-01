@@ -436,11 +436,14 @@ export function renderCreature(scene, creature, x, y, index, showDetail, options
   }
 
   const name = shortName(creature.nickname || 'Unnamed');
+  // Dark outline round the text keeps the name readable on light floors.
   const labelStyle = {
     fontFamily: 'monospace',
     fontSize: '9px',
     color: isWorking ? '#e8a33d' : '#f4ecd8',
-    align: 'center'
+    align: 'center',
+    stroke: '#1a1410',
+    strokeThickness: 3
   };
   if (sprite) {
     scene.add.text(x, y + SPRITE_LABEL_Y, name, labelStyle).setOrigin(0.5, 0);
