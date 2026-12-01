@@ -61,7 +61,11 @@ const MASTER = {
   // Psychic crystal (Crystalsprite)
   crystalDark: '#6a4fa0',
   crystal: '#a98be0',
-  crystalLight: '#dccbff'
+  crystalLight: '#dccbff',
+
+  // Void (Voidwhisper)
+  voidDark: '#1c1428',
+  void: '#33264a'
 };
 
 const hexToRGBA = (hex) => [

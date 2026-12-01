@@ -5,9 +5,9 @@
 Rules are in `CLAUDE.md`. All art is drawn by code in `art-src/`; `node art-src/build.js` validates it and writes it to `monsterjob-frontend/public/assets/`, plus review contact sheets in `art-src/contact/` and a no-server preview, `art-src/preview.html`.
 
 - **Phase 0, pipeline:** done.
-- **Phase 1, creatures:** 20 of 24 done (Commons to Epics). **Next:** the 4 Legendaries. Species without a sheet keep the old polygon.
+- **Phase 1, creatures:** done, all 24. No species falls back to the old polygon any more (it remains only as a safety net if a sheet fails to load). Species without a sheet keep the old polygon.
 - **Phase 2, tycoon rooms:** done (all seven batches).
-- **Phase 3, canvas UI** (gear icons, trophy stars, panel frames, title logo, pixel font) and **Phase 4, React icons** (coin, trophy, lock, the 15 equipment items): not started.
+- **Next: Phase 3, canvas UI** (gear icons, trophy stars, panel frames, title logo, pixel font) and **Phase 4, React icons** (coin, trophy, lock, the 15 equipment items): not started.
 
 ## Creature spec (Phase 1)
 
@@ -24,7 +24,7 @@ Rules are in `CLAUDE.md`. All art is drawn by code in `art-src/`; `node art-src/
 
 ## Risks
 
-- **Palettes nearly full:** creatures use 37 of 40 colours with Dark still to draw; rooms use 31 of 32.
+- **Palettes nearly full:** creatures use 39 of 40 colours, rooms 31 of 32; new art must reuse existing ramps.
 - **Originality:** Rares onward include Phoenixreborn-style names that pull toward known designs; each batch needs your look.
 - **Job names as keys:** renaming a seeded job drops it to the open-floor cell.
 - **Main Office space:** 12 idle creatures show out of a capacity of up to 50; the rest are only counted.
