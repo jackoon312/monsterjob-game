@@ -5,6 +5,7 @@
 
 import { createCreatureSprite } from './creatureSprites';
 import { addLabel } from './pixelText';
+import { addFrame } from './uiFrames';
 
 // Sprites are drawn at 32x32 and shown at 2x, so one art pixel is always a
 // 2x2 block of canvas pixels. Everything attached to a sprite (ground ring,
@@ -162,9 +163,11 @@ export function createDetailPanel(scene, width, height) {
   const panelHeight = 58;
   const panelY = height - 34;
 
-  const detailBg = scene.add
-    .rectangle(width / 2, panelY, width - 16, panelHeight, 0x1a1410, 0.92)
-    .setStrokeStyle(2, 0xe8a33d)
+  // the drawn gold-trimmed panel frame, else a plain dark rectangle
+  const detailBg = (
+    addFrame(scene, 'panel', width / 2, panelY, width - 16, panelHeight) ||
+    scene.add.rectangle(width / 2, panelY, width - 16, panelHeight, 0x1a1410, 0.92).setStrokeStyle(2, 0xe8a33d)
+  )
     .setDepth(1000)
     .setScrollFactor(0)
     .setVisible(false);
@@ -450,8 +453,9 @@ export function layoutCreatures(scene, creatures, width, height, showDetail, opt
     const last = shown.length - 1;
     const x = startX + (last % perRow) * spacing;
     const y = rowY - Math.floor(last / perRow) * ROW_SPACING;
-    addLabel(scene, x + 40, y, `+${creatures.length - shown.length}`, {
+    addLabel(scene, x + 42, y, `+${creatures.length - shown.length}`, {
       color: '#e8a33d',
+      scale: 2,
       origin: [0.5, 0.5],
       depth: 50,
       plate: { color: '#1a1410', alpha: 0.95, padX: 3, padY: 2, stroke: '#e8a33d' }

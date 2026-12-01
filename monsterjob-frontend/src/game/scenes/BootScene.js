@@ -3,6 +3,7 @@ import { preloadCreatureSprites } from '../creatureSprites';
 import { buildStar, ensureSparkTexture, createDetailPanel, layoutCreatures } from '../creatureRenderer';
 import { preloadRoomArt, hasRoomArt, drawRoomTiles, drawNineSlice, addStationProp } from '../roomArt';
 import { preloadPixelFont, addLabel } from '../pixelText';
+import { preloadUiFrames } from '../uiFrames';
 import {
   ENTRANCES,
   ENTRANCE_BOTTOM,
@@ -161,6 +162,7 @@ export default class BootScene extends Phaser.Scene {
     preloadCreatureSprites(this);
     preloadRoomArt(this);
     preloadPixelFont(this);
+    preloadUiFrames(this);
   }
 
   create() {

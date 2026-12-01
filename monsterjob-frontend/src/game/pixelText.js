@@ -1,4 +1,5 @@
 import fontInfo from './fontAliases.json';
+import { addFrame } from './uiFrames';
 
 // Canvas text in the code-drawn MonsterJob pixel font (art-src/ui/font.js,
 // built by art-src/build.js into public/assets/ui/font.png + font.xml).
@@ -79,8 +80,14 @@ export function addLabel(scene, x, y, str, options = {}) {
     const h = label.height + padY * 2;
     const cx = label.x - label.width * origin[0] + label.width / 2;
     const cy = label.y - label.height * origin[1] + label.height / 2;
-    const rect = scene.add.rectangle(cx, cy, w, h, toInt(plateColor), alpha).setDepth(depth);
-    if (stroke) rect.setStrokeStyle(2, toInt(stroke));
+    // the drawn plate frame (gold-rimmed if a stroke was asked for), else a
+    // plain rectangle
+    let rect = addFrame(scene, stroke ? 'plateGold' : 'plate', cx, cy, w, h);
+    if (rect) rect.setDepth(depth);
+    else {
+      rect = scene.add.rectangle(cx, cy, w, h, toInt(plateColor), alpha).setDepth(depth);
+      if (stroke) rect.setStrokeStyle(2, toInt(stroke));
+    }
     if (fixed) rect.setScrollFactor(0);
     scene.children.moveBelow(rect, label);
     label.plate = rect;

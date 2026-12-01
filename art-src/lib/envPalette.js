@@ -49,7 +49,10 @@ const ENV = {
   tile: '#b9b1a3',
 
   // Studio carpet and shading on purple fabric
-  potionDark: '#5e4475'
+  potionDark: '#5e4475',
+
+  // The UI's gold (the --color-gold of the React panels), for frames
+  gold: '#e8a33d'
 };
 
 if (Object.keys(ENV).length > 32) throw new Error('Environment palette exceeds 32 colours');

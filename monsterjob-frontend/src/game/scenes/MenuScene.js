@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { preloadCreatureSprites } from '../creatureSprites';
 import { preloadRoomArt } from '../roomArt';
 import { preloadPixelFont, addLabel } from '../pixelText';
+import { preloadUiFrames } from '../uiFrames';
 
 // Second real scene from the design doc's 8-scene list (Boot/Menu/Game/
 // Office/Job/CreatureDetail/Equipment/Achievements). Simple title screen
@@ -17,6 +18,7 @@ export default class MenuScene extends Phaser.Scene {
     preloadCreatureSprites(this);
     preloadRoomArt(this); // start early, so the first room visit has it
     preloadPixelFont(this);
+    preloadUiFrames(this);
   }
 
   create() {

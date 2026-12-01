@@ -4,6 +4,7 @@ import { ensureSparkTexture, createDetailPanel, renderCreature } from '../creatu
 import { layoutRoom, CELL_WIDTH, CELL_HEIGHT, WALL_HEIGHT, PROP_WIDTH, PROP_HEIGHT } from '../stations';
 import { preloadRoomArt, hasRoomArt, drawRoomTiles, hasStationProp, addStationProp, decorKeys } from '../roomArt';
 import { preloadPixelFont, addLabel } from '../pixelText';
+import { preloadUiFrames, addFrame } from '../uiFrames';
 
 // One reusable scene for all 5 job-category rooms (Labor, Service, Creative,
 // Craft, Combat) - which category to show is passed in via init(data) when
@@ -43,6 +44,7 @@ export default class OfficeRoomScene extends Phaser.Scene {
     preloadCreatureSprites(this);
     preloadRoomArt(this);
     preloadPixelFont(this);
+    preloadUiFrames(this);
   }
 
   create() {
@@ -164,8 +166,9 @@ export default class OfficeRoomScene extends Phaser.Scene {
   // so it stands out on any floor.
   drawOverflow(cell) {
     const last = cell.workers[cell.workers.length - 1];
-    addLabel(this, last.x + 24, last.y - 30, `+${cell.overflow}`, {
+    addLabel(this, last.x + 26, last.y - 30, `+${cell.overflow}`, {
       color: '#e8a33d',
+      scale: 2,
       origin: [0.5, 0.5],
       depth: 50,
       plate: { color: '#1a1410', alpha: 0.95, padX: 3, padY: 2, stroke: '#e8a33d' }
@@ -221,7 +224,6 @@ export default class OfficeRoomScene extends Phaser.Scene {
 
   drawFixedUI(theme) {
     const { height } = this.cameras.main;
-    const fixed = (obj, depth = 800) => obj.setScrollFactor(0).setDepth(depth);
 
     // Title at 2x, on a dark plate so it stays readable over the wall art.
     addLabel(this, this.viewWidth / 2, 8, theme.label, {
@@ -233,33 +235,17 @@ export default class OfficeRoomScene extends Phaser.Scene {
       plate: { alpha: 0.85, padX: 8, padY: 4 }
     });
 
-    const backButton = fixed(
-      this.add
-        .rectangle(40, 20, 60, 22, 0x1a1410, 0.85)
-        .setStrokeStyle(2, theme.accent)
-        .setInteractive({ useHandCursor: true })
-    );
+    const back = this.makeButton(40, 20, 60, 22, theme, () => this.scene.start('BootScene'));
     addLabel(this, 40, 20, '< Office', { origin: [0.5, 0.5], depth: 801, fixed: true });
-    backButton.on('pointerover', () => backButton.setAlpha(1));
-    backButton.on('pointerout', () => backButton.setAlpha(0.85));
-    backButton.on('pointerup', () => this.scene.start('BootScene'));
+    back.show(true);
 
     // Arrow buttons at the screen edges, centred on the floor. Hidden at the
     // end of the room they would scroll towards.
     const arrowY = WALL_HEIGHT + (height - WALL_HEIGHT) / 2;
-    const makeArrow = (x, glyph, dx) => {
-      const button = fixed(
-        this.add
-          .rectangle(x, arrowY, 22, 40, 0x1a1410, 0.8)
-          .setStrokeStyle(2, theme.accent)
-          .setInteractive({ useHandCursor: true })
-      );
-      const label = addLabel(this, x, arrowY, glyph, { scale: 2, origin: [0.5, 0.5], depth: 801, fixed: true });
-      button.on('pointerover', () => button.setAlpha(1));
-      button.on('pointerout', () => button.setAlpha(0.8));
-      button.on('pointerup', () => this.panBy(dx));
-      return [button, label];
-    };
+    const makeArrow = (x, glyph, dx) => ({
+      button: this.makeButton(x, arrowY, 22, 40, theme, () => this.panBy(dx)),
+      label: addLabel(this, x, arrowY, glyph, { scale: 2, origin: [0.5, 0.5], depth: 801, fixed: true })
+    });
     this.leftArrow = makeArrow(14, '<', -PAN_STEP);
     this.rightArrow = makeArrow(this.viewWidth - 14, '>', PAN_STEP);
     this.updateArrows();
@@ -268,8 +254,45 @@ export default class OfficeRoomScene extends Phaser.Scene {
   updateArrows() {
     if (!this.leftArrow) return;
     const scroll = this.cameras.main.scrollX;
-    this.leftArrow.forEach((obj) => obj.setVisible(scroll > 0));
-    this.rightArrow.forEach((obj) => obj.setVisible(scroll < this.maxScroll));
+    [
+      [this.leftArrow, scroll > 0],
+      [this.rightArrow, scroll < this.maxScroll]
+    ].forEach(([arrow, shown]) => {
+      arrow.button.show(shown);
+      arrow.label.setVisible(shown);
+    });
+  }
+
+  // A screen-fixed button: the drawn wooden button frame with a lighter
+  // hover frame, or (without frames) the old dark rectangle in the room's
+  // accent colour. Returns { show(visible) }.
+  makeButton(x, y, w, h, theme, onClick) {
+    const face = addFrame(this, 'button', x, y, w, h);
+    if (!face) {
+      const rect = this.add
+        .rectangle(x, y, w, h, 0x1a1410, 0.85)
+        .setStrokeStyle(2, theme.accent)
+        .setScrollFactor(0)
+        .setDepth(800)
+        .setInteractive({ useHandCursor: true });
+      rect.on('pointerover', () => rect.setAlpha(1));
+      rect.on('pointerout', () => rect.setAlpha(0.85));
+      rect.on('pointerup', onClick);
+      return { show: (visible) => rect.setVisible(visible) };
+    }
+    const hover = addFrame(this, 'buttonHover', x, y, w, h).setScrollFactor(0).setDepth(800).setVisible(false);
+    face.setScrollFactor(0).setDepth(800).setInteractive({ useHandCursor: true });
+    let shown = true;
+    face.on('pointerover', () => hover.setVisible(shown));
+    face.on('pointerout', () => hover.setVisible(false));
+    face.on('pointerup', onClick);
+    return {
+      show: (visible) => {
+        shown = visible;
+        face.setVisible(visible);
+        if (!visible) hover.setVisible(false);
+      }
+    };
   }
 }
 
