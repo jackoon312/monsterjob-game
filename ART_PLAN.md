@@ -5,7 +5,7 @@
 Rules are in `CLAUDE.md`. All art is drawn by code in `art-src/`; `node art-src/build.js` validates it and writes it to `monsterjob-frontend/public/assets/`, plus review contact sheets in `art-src/contact/` and a no-server preview, `art-src/preview.html`.
 
 - **Phase 0, pipeline:** done.
-- **Phase 1, creatures:** 16 of 24 done (Commons, Uncommons, Rares). **Next:** the 4 Epics, then 4 Legendaries. Species without a sheet keep the old polygon.
+- **Phase 1, creatures:** 20 of 24 done (Commons to Epics). **Next:** the 4 Legendaries. Species without a sheet keep the old polygon.
 - **Phase 2, tycoon rooms:** done (all seven batches).
 - **Phase 3, canvas UI** (gear icons, trophy stars, panel frames, title logo, pixel font) and **Phase 4, React icons** (coin, trophy, lock, the 15 equipment items): not started.
 

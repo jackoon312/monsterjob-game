@@ -20,8 +20,10 @@
     "/assets/creatures/barkbeast.png",
     "/assets/creatures/blazewarden.png",
     "/assets/creatures/crystalsprite.png",
+    "/assets/creatures/deepdreamer.png",
     "/assets/creatures/flamicore.png",
     "/assets/creatures/infernodrake.png",
+    "/assets/creatures/infernosovereign.png",
     "/assets/creatures/irongolem.png",
     "/assets/creatures/rootbringer.png",
     "/assets/creatures/stonehide.png",
@@ -30,6 +32,8 @@
     "/assets/creatures/terramole.png",
     "/assets/creatures/thunderwing.png",
     "/assets/creatures/tidecoral.png",
-    "/assets/creatures/voltix.png"
+    "/assets/creatures/voltarth.png",
+    "/assets/creatures/voltix.png",
+    "/assets/creatures/wildspiritwalker.png"
   ]
 }
