@@ -15,12 +15,17 @@
     }
   ],
   "sheets": [
+    "/assets/creatures/abysswhale.png",
     "/assets/creatures/aquorb.png",
     "/assets/creatures/barkbeast.png",
+    "/assets/creatures/blazewarden.png",
+    "/assets/creatures/crystalsprite.png",
     "/assets/creatures/flamicore.png",
     "/assets/creatures/infernodrake.png",
     "/assets/creatures/irongolem.png",
+    "/assets/creatures/rootbringer.png",
     "/assets/creatures/stonehide.png",
+    "/assets/creatures/stormchaser.png",
     "/assets/creatures/sylphant.png",
     "/assets/creatures/terramole.png",
     "/assets/creatures/thunderwing.png",

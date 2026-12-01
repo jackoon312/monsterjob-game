@@ -33,9 +33,10 @@ class Frame {
   set(x, y, name) {
     if (x < 0 || y < 0 || x >= this.size || y >= this.size) {
       this.clipped = true;
-      return;
+      return this;
     }
     this.px[y * this.size + x] = name;
+    return this;
   }
 
   // Stamps a part with its top-left at (x, y). The part gets a 1px outline

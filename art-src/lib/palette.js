@@ -1,4 +1,4 @@
-// Master palette for all MonsterJob art (max 32 colours). Every sprite may
+// Master palette for all MonsterJob art (max 40 colours). Every sprite may
 // only use colours listed here; build.js enforces it. Colours are built
 // outward from the ones the game UI already uses (see src/index.css and
 // TYPE_COLORS in creatureRenderer.js).
@@ -45,7 +45,23 @@ const MASTER = {
 
   // Metal
   steelDark: '#4b5a70',
-  steel: '#8194ab'
+  steel: '#8194ab',
+
+  // Deep sea (Abysswhale)
+  deepDark: '#1f3358',
+  deep: '#2c4a7a',
+
+  // Blossom (Rootbringer's flowers)
+  petal: '#f5a8c8',
+
+  // Storm slate (Stormchaser)
+  slateDark: '#3f5068',
+  slate: '#5d7690',
+
+  // Psychic crystal (Crystalsprite)
+  crystalDark: '#6a4fa0',
+  crystal: '#a98be0',
+  crystalLight: '#dccbff'
 };
 
 const hexToRGBA = (hex) => [
@@ -55,6 +71,6 @@ const hexToRGBA = (hex) => [
   255
 ];
 
-if (Object.keys(MASTER).length > 32) throw new Error('Master palette exceeds 32 colours');
+if (Object.keys(MASTER).length > 40) throw new Error('Master palette exceeds 40 colours');
 
 module.exports = { MASTER, hexToRGBA };

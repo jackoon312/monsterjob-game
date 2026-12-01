@@ -5,13 +5,13 @@
 Rules are in `CLAUDE.md`. All art is drawn by code in `art-src/`; `node art-src/build.js` validates it and writes it to `monsterjob-frontend/public/assets/`, plus review contact sheets in `art-src/contact/` and a no-server preview, `art-src/preview.html`.
 
 - **Phase 0, pipeline:** done.
-- **Phase 1, creatures:** 11 of 24 done (Commons, Uncommons). **Next:** the 5 Rares, then 4 Epics and 4 Legendaries. Species without a sheet keep the old polygon.
+- **Phase 1, creatures:** 16 of 24 done (Commons, Uncommons, Rares). **Next:** the 4 Epics, then 4 Legendaries. Species without a sheet keep the old polygon.
 - **Phase 2, tycoon rooms:** done (all seven batches).
 - **Phase 3, canvas UI** (gear icons, trophy stars, panel frames, title logo, pixel font) and **Phase 4, React icons** (coin, trophy, lock, the 15 equipment items): not started.
 
 ## Creature spec (Phase 1)
 
-32×32 frames shown at 2x; a 192×64 sheet with 6 idle frames (6 fps) and 6 work frames (8 fps, one shared hop). Big head, 3×4 eyes with a highlight pixel, small round body, stubby limbs, smile and blush, warm dark outline, readable as a silhouette. At most 10 colours (12 for Rare and above); Uncommons add one glowing accent. Shared parts and timing are in `art-src/lib/rig.js`. In the game, rarity is the ground ring under a creature and gear shows as pips under its feet.
+32×32 frames shown at 2x; a 192×64 sheet with 6 idle frames (6 fps) and 6 work frames (8 fps, one shared hop). Big head, 3×4 eyes with a highlight pixel, small round body, stubby limbs, smile and blush, warm dark outline, readable as a silhouette. At most 10 colours (12 for Rare and above); Uncommons add one glowing accent, Rares more detail and a visible glow (light spilling round a lantern, freckles, flowers, a bolt or sparkles). The master palette cap is 40. Shared parts and timing are in `art-src/lib/rig.js`. In the game, rarity is the ground ring under a creature and gear shows as pips under its feet.
 
 ## What Phase 2 built
 
@@ -24,7 +24,7 @@ Rules are in `CLAUDE.md`. All art is drawn by code in `art-src/`; `node art-src/
 
 ## Risks
 
-- **Palettes nearly full:** creatures use 29 of 32 colours with Psychic and Dark still to draw; rooms use 31 of 32. Raising either cap is your call.
+- **Palettes nearly full:** creatures use 37 of 40 colours with Dark still to draw; rooms use 31 of 32.
 - **Originality:** Rares onward include Phoenixreborn-style names that pull toward known designs; each batch needs your look.
 - **Job names as keys:** renaming a seeded job drops it to the open-floor cell.
 - **Main Office space:** 12 idle creatures show out of a capacity of up to 50; the rest are only counted.

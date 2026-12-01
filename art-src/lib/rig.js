@@ -71,4 +71,32 @@ const body = (legend) => ({
   tuck: part([...BODY_ROWS, '.bbb..bbb.'], legend) // paws pulled up one row
 });
 
-module.exports = { EYES, SMILE, stampFace, IDLE_BEATS, WORK_BEATS, animate, body };
+// Builds a part from a function instead of typed rows: paint(x, y) returns
+// a legend character or '.' for each pixel of a w x h box. Handy for round
+// or faceted bodies that are tedious to type out.
+function shape(w, h, paint, legend) {
+  const rows = [];
+  for (let y = 0; y < h; y++) {
+    let row = '';
+    for (let x = 0; x < w; x++) row += paint(x, y) || '.';
+    rows.push(row);
+  }
+  return part(rows, legend);
+}
+
+// Rare glow: a dithered ring of light pixels around a box, painted straight
+// onto the frame (no outline) and only where the frame is still empty, so
+// it reads as light spilling into the air. `phase` shifts the dither so the
+// glow shimmers from frame to frame.
+function glow(frame, x0, y0, w, h, colour, radius, phase = 0) {
+  for (let y = y0 - radius; y < y0 + h + radius; y++) {
+    for (let x = x0 - radius; x < x0 + w + radius; x++) {
+      const inside = x >= x0 && x < x0 + w && y >= y0 && y < y0 + h;
+      if (inside || (x + y + phase) % 2 !== 0) continue;
+      if (x < 0 || y < 0 || x >= frame.size || y >= frame.size) continue;
+      if (!frame.px[y * frame.size + x]) frame.set(x, y, colour);
+    }
+  }
+}
+
+module.exports = { EYES, SMILE, stampFace, IDLE_BEATS, WORK_BEATS, animate, body, shape, glow };
