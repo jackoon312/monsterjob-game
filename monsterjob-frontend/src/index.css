@@ -386,3 +386,12 @@ body {
   max-width: 100%;
   height: auto !important;
 }
+
+/* Code-drawn pixel icons in the panels (components/PixelIcon.jsx): kept
+   crisp when scaled, and sat on the text baseline. */
+.pixel-icon {
+  image-rendering: pixelated;
+  vertical-align: -3px;
+  margin-right: 3px;
+  display: inline-block;
+}

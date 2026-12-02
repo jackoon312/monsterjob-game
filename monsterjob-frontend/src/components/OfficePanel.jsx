@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import PixelIcon from './PixelIcon';
 import * as officeApi from '../api/office';
 
 const formatRemaining = (endTime) => {
@@ -114,7 +115,10 @@ const OfficePanel = ({ onOfficeChange }) => {
             {ready ? (
               <strong style={{ color: 'var(--color-gold)' }}>Upgrade ready to finalize!</strong>
             ) : (
-              <>Upgrading to Tier {office.upgradeTargetTier} - ⏱ {formatRemaining(office.upgradeEndTime)}</>
+              <>
+                Upgrading to Tier {office.upgradeTargetTier} - <PixelIcon name="clock" alt="Time left" />
+                {formatRemaining(office.upgradeEndTime)}
+              </>
             )}
           </p>
           <div style={{ display: 'flex', gap: 8 }}>

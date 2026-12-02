@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import PixelIcon from './PixelIcon';
 import * as equipmentApi from '../api/equipment';
 
 const SLOTS = ['head', 'body', 'accessory'];
@@ -130,7 +131,7 @@ const EquipmentPanel = ({ creatures, onEquipmentChange }) => {
                 <strong>
                   {item.name} {owned > 0 && <span style={{ color: 'var(--color-leaf)' }}>x{owned}</span>}
                 </strong>
-                <span>💰{item.cost}</span>
+                <span><PixelIcon name="coin" alt="Cost" />{item.cost}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: 12, opacity: 0.7 }}>

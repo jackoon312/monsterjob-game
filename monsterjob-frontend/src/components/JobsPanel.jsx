@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import PixelIcon from './PixelIcon';
 import * as jobsApi from '../api/jobs';
 import * as assignmentsApi from '../api/assignments';
 
@@ -143,7 +144,7 @@ const JobsPanel = ({ creatures, office, onAssignmentChange }) => {
             <li key={job._id} className="creature-list__item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <strong>{job.name}</strong>
-                <span>💰{job.baseSalary} · {job.durationMinutes}m</span>
+                <span><PixelIcon name="coin" alt="Pay" />{job.baseSalary} · {job.durationMinutes}m</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: 12, opacity: 0.7 }}>
@@ -189,7 +190,14 @@ const JobsPanel = ({ creatures, office, onAssignmentChange }) => {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: 12, opacity: 0.7 }}>
-                  {ready ? 'Ready!' : `⏱ ${formatRemaining(a.endTime)}`}
+                  {ready ? (
+                    'Ready!'
+                  ) : (
+                    <>
+                      <PixelIcon name="clock" alt="Time left" />
+                      {formatRemaining(a.endTime)}
+                    </>
+                  )}
                 </span>
                 <div style={{ display: 'flex', gap: 6 }}>
                   {ready && (

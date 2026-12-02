@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import PixelIcon from '../components/PixelIcon';
 import { useAuth } from '../context/AuthContext';
 import PhaserGame from '../game/PhaserGame';
 import JobsPanel from '../components/JobsPanel';
@@ -202,7 +203,7 @@ const OfficePage = () => {
         <div className="app-header__title">MonsterJob</div>
         <div className="app-header__user">
           <span>{user?.username}</span>
-          <span>💰 {user?.totalMoney ?? 0}</span>
+          <span><PixelIcon name="coin" alt="Money" />{user?.totalMoney ?? 0}</span>
           <button className="btn-link" onClick={logoutUser}>
             Log out
           </button>

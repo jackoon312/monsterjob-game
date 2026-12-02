@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import PixelIcon from './PixelIcon';
 import * as offlineApi from '../api/offline';
 
 // Checks offline earnings ONCE when this component mounts (i.e. once per
@@ -45,11 +46,11 @@ const OfflineEarningsModal = ({ onEarningsApplied }) => {
 
         <div className="modal-summary">
           <div className="modal-summary__stat">
-            <div className="modal-summary__stat-value">💰{result.totalMoneyEarned}</div>
+            <div className="modal-summary__stat-value"><PixelIcon name="coin" alt="" />{result.totalMoneyEarned}</div>
             <div className="modal-summary__stat-label">Money earned</div>
           </div>
           <div className="modal-summary__stat">
-            <div className="modal-summary__stat-value">✨{result.totalXPEarned}</div>
+            <div className="modal-summary__stat-value"><PixelIcon name="xp" />{result.totalXPEarned}</div>
             <div className="modal-summary__stat-label">XP earned</div>
           </div>
         </div>
@@ -59,7 +60,7 @@ const OfflineEarningsModal = ({ onEarningsApplied }) => {
             <li key={entry.creatureId} className="creature-list__item">
               <span>{entry.jobName}</span>
               <span>
-                x{entry.cyclesCompleted} · 💰{entry.moneyEarned}
+                x{entry.cyclesCompleted} · <PixelIcon name="coin" alt="earned" />{entry.moneyEarned}
               </span>
             </li>
           ))}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import PixelIcon from './PixelIcon';
 import * as achievementsApi from '../api/achievements';
 
 const AchievementsPanel = ({ refreshSignal }) => {
@@ -87,10 +88,10 @@ const AchievementsPanel = ({ refreshSignal }) => {
     <div className="side-panel">
       {currentToast && (
         <div className="achievement-toast">
-          <div className="achievement-toast__title">🏆 Achievement Unlocked!</div>
+          <div className="achievement-toast__title"><PixelIcon name="trophy" />Achievement Unlocked!</div>
           <div className="achievement-toast__name">{currentToast.name}</div>
           {currentToast.reward?.money > 0 && (
-            <div className="achievement-toast__reward">+💰{currentToast.reward.money}</div>
+            <div className="achievement-toast__reward">+<PixelIcon name="coin" alt="Money" />{currentToast.reward.money}</div>
           )}
         </div>
       )}
@@ -119,13 +120,17 @@ const AchievementsPanel = ({ refreshSignal }) => {
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <strong>{unlockedEntry ? '🏆 ' : '🔒 '}{a.name}</strong>
+                <strong>
+                  <PixelIcon name={unlockedEntry ? 'trophy' : 'lock'} alt={unlockedEntry ? 'Unlocked' : 'Locked'} />
+                  {a.name}
+                </strong>
                 {unlockedEntry ? (
                   <span style={{ color: 'var(--color-gold)', fontSize: 12, fontWeight: 800 }}>
-                    ✓ UNLOCKED
+                    <PixelIcon name="check" />
+                    UNLOCKED
                   </span>
                 ) : (
-                  a.reward.money > 0 && <span>💰{a.reward.money}</span>
+                  a.reward.money > 0 && <span><PixelIcon name="coin" alt="Reward" />{a.reward.money}</span>
                 )}
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -142,7 +147,7 @@ const AchievementsPanel = ({ refreshSignal }) => {
               </div>
               {unlockedEntry && (
                 <span style={{ fontSize: 11, opacity: 0.6 }}>
-                  Earned 💰{a.reward.money} - no action needed, this one's done
+                  Earned <PixelIcon name="coin" alt="money" />{a.reward.money} - no action needed, this one's done
                 </span>
               )}
             </li>
