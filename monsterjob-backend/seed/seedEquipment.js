@@ -17,7 +17,8 @@ const allEquipment = [
     cost: 50,
     obtainMethod: "Shop",
     level: 1,
-    description: "A sturdy helmet offering basic protection."
+    description: "A sturdy helmet offering basic protection.",
+    icon: "/assets/icons/equipment/iron-helmet.png"
   },
   {
     name: "Leather Cap of Focus",
@@ -27,7 +28,8 @@ const allEquipment = [
     cost: 150,
     obtainMethod: "Shop",
     level: 3,
-    description: "A worn cap that sharpens the wearer's attention."
+    description: "A worn cap that sharpens the wearer's attention.",
+    icon: "/assets/icons/equipment/leather-cap-of-focus.png"
   },
   {
     name: "Silver Circlet",
@@ -37,7 +39,8 @@ const allEquipment = [
     cost: 400,
     obtainMethod: "Shop",
     level: 7,
-    description: "A cool, gleaming band that steadies the nerves."
+    description: "A cool, gleaming band that steadies the nerves.",
+    icon: "/assets/icons/equipment/silver-circlet.png"
   },
   {
     name: "Dragonscale Helm",
@@ -47,7 +50,8 @@ const allEquipment = [
     cost: 1000,
     obtainMethod: "Achievement",
     level: 12,
-    description: "Forged from scales said to be shed by a fire creature."
+    description: "Forged from scales said to be shed by a fire creature.",
+    icon: "/assets/icons/equipment/dragonscale-helm.png"
   },
   {
     name: "Crown of the Vanguard",
@@ -57,7 +61,8 @@ const allEquipment = [
     cost: 2500,
     obtainMethod: "Rare Find",
     level: 18,
-    description: "A crown that seems to hum faintly with old power."
+    description: "A crown that seems to hum faintly with old power.",
+    icon: "/assets/icons/equipment/crown-of-the-vanguard.png"
   },
   {
     name: "Silk Shirt",
@@ -67,7 +72,8 @@ const allEquipment = [
     cost: 50,
     obtainMethod: "Shop",
     level: 1,
-    description: "A comfortable shirt that boosts charisma."
+    description: "A comfortable shirt that boosts charisma.",
+    icon: "/assets/icons/equipment/silk-shirt.png"
   },
   {
     name: "Padded Vest",
@@ -77,7 +83,8 @@ const allEquipment = [
     cost: 150,
     obtainMethod: "Shop",
     level: 3,
-    description: "Light armor that doesn't slow you down."
+    description: "Light armor that doesn't slow you down.",
+    icon: "/assets/icons/equipment/padded-vest.png"
   },
   {
     name: "Chainmail Tunic",
@@ -87,7 +94,8 @@ const allEquipment = [
     cost: 400,
     obtainMethod: "Shop",
     level: 7,
-    description: "Interlocking rings offering real protection without much weight."
+    description: "Interlocking rings offering real protection without much weight.",
+    icon: "/assets/icons/equipment/chainmail-tunic.png"
   },
   {
     name: "Phoenix-threaded Robe",
@@ -97,7 +105,8 @@ const allEquipment = [
     cost: 1000,
     obtainMethod: "Achievement",
     level: 12,
-    description: "Warm to the touch, faintly smells of ash."
+    description: "Warm to the touch, faintly smells of ash.",
+    icon: "/assets/icons/equipment/phoenix-threaded-robe.png"
   },
   {
     name: "Mantle of the Cosmos",
@@ -107,7 +116,8 @@ const allEquipment = [
     cost: 2500,
     obtainMethod: "Rare Find",
     level: 18,
-    description: "A cloak that seems to hold points of starlight."
+    description: "A cloak that seems to hold points of starlight.",
+    icon: "/assets/icons/equipment/mantle-of-the-cosmos.png"
   },
   {
     name: "Gold Ring",
@@ -117,7 +127,8 @@ const allEquipment = [
     cost: 50,
     obtainMethod: "Shop",
     level: 1,
-    description: "A shiny ring that sharpens the mind and charms others."
+    description: "A shiny ring that sharpens the mind and charms others.",
+    icon: "/assets/icons/equipment/gold-ring.png"
   },
   {
     name: "Swift Anklet",
@@ -127,7 +138,8 @@ const allEquipment = [
     cost: 150,
     obtainMethod: "Shop",
     level: 3,
-    description: "A light band that seems to lighten every step."
+    description: "A light band that seems to lighten every step.",
+    icon: "/assets/icons/equipment/swift-anklet.png"
   },
   {
     name: "Amulet of Clarity",
@@ -137,7 +149,8 @@ const allEquipment = [
     cost: 400,
     obtainMethod: "Shop",
     level: 7,
-    description: "A pendant that clears distracting thoughts."
+    description: "A pendant that clears distracting thoughts.",
+    icon: "/assets/icons/equipment/amulet-of-clarity.png"
   },
   {
     name: "Ember Pendant",
@@ -147,7 +160,8 @@ const allEquipment = [
     cost: 1000,
     obtainMethod: "Achievement",
     level: 12,
-    description: "Warm always, said to steady the wearer's courage."
+    description: "Warm always, said to steady the wearer's courage.",
+    icon: "/assets/icons/equipment/ember-pendant.png"
   },
   {
     name: "Void-touched Bracelet",
@@ -157,7 +171,8 @@ const allEquipment = [
     cost: 2500,
     obtainMethod: "Rare Find",
     level: 18,
-    description: "A bracelet that seems to absorb light around it."
+    description: "A bracelet that seems to absorb light around it.",
+    icon: "/assets/icons/equipment/void-touched-bracelet.png"
   }
 ];
 

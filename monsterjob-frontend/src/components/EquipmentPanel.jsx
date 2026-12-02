@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import PixelIcon from './PixelIcon';
+import EquipmentIcon from './EquipmentIcon';
 import * as equipmentApi from '../api/equipment';
 
 const SLOTS = ['head', 'body', 'accessory'];
@@ -125,26 +126,29 @@ const EquipmentPanel = ({ creatures, onEquipmentChange }) => {
             <li
               key={item._id}
               className="creature-list__item"
-              style={{ flexDirection: 'column', alignItems: 'stretch', gap: 4 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <strong>
-                  {item.name} {owned > 0 && <span style={{ color: 'var(--color-leaf)' }}>x{owned}</span>}
-                </strong>
-                <span><PixelIcon name="coin" alt="Cost" />{item.cost}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 12, opacity: 0.7 }}>
-                  {item.type} · {item.rarity} · lvl {item.level}+
-                </span>
-                <button
-                  className="btn-primary"
-                  style={{ width: 'auto', padding: '5px 12px' }}
-                  onClick={() => handlePurchase(item._id)}
-                  disabled={busy}
-                >
-                  Buy
-                </button>
+              <EquipmentIcon item={item} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <strong>
+                    {item.name} {owned > 0 && <span style={{ color: 'var(--color-leaf)' }}>x{owned}</span>}
+                  </strong>
+                  <span><PixelIcon name="coin" alt="Cost" />{item.cost}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: 12, opacity: 0.7 }}>
+                    {item.type} · {item.rarity} · lvl {item.level}+
+                  </span>
+                  <button
+                    className="btn-primary"
+                    style={{ width: 'auto', padding: '5px 12px' }}
+                    onClick={() => handlePurchase(item._id)}
+                    disabled={busy}
+                  >
+                    Buy
+                  </button>
+                </div>
               </div>
             </li>
           );
@@ -172,7 +176,8 @@ const EquipmentPanel = ({ creatures, onEquipmentChange }) => {
           const current = equipped[slot];
           return (
             <div key={slot} style={{ marginTop: 14 }}>
-              <label style={{ fontSize: 13, fontWeight: 700, textTransform: 'capitalize' }}>
+              <label style={{ fontSize: 13, fontWeight: 700, textTransform: 'capitalize', display: 'flex', alignItems: 'center', gap: 6 }}>
+                {current && <EquipmentIcon item={current} size={16} />}
                 {slot} {current ? `- ${current.name}` : '- empty'}
               </label>
               <div className="species-picker" style={{ marginTop: 6, flexDirection: 'row', gap: 8 }}>

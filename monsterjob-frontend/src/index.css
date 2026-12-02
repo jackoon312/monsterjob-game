@@ -395,3 +395,10 @@ body {
   margin-right: 3px;
   display: inline-block;
 }
+
+/* Equipment icons (components/EquipmentIcon.jsx): 16x16 art at 32px. */
+.equipment-icon {
+  image-rendering: pixelated;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
