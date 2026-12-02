@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { preloadCreatureSprites } from '../creatureSprites';
 import { preloadRoomArt } from '../roomArt';
 import { preloadPixelFont, addLabel } from '../pixelText';
+import { preloadUiIcons } from '../uiIcons';
 import { preloadUiFrames } from '../uiFrames';
 
 // Second real scene from the design doc's 8-scene list (Boot/Menu/Game/
@@ -19,6 +20,7 @@ export default class MenuScene extends Phaser.Scene {
     preloadRoomArt(this); // start early, so the first room visit has it
     preloadPixelFont(this);
     preloadUiFrames(this);
+    preloadUiIcons(this);
   }
 
   create() {

@@ -3,9 +3,11 @@
 // creatures) - kept in one place so both scenes stay visually consistent
 // and don't duplicate ~150 lines of shape/animation code.
 
+import Phaser from 'phaser';
 import { createCreatureSprite } from './creatureSprites';
 import { addLabel } from './pixelText';
 import { addFrame } from './uiFrames';
+import { hasIcons, addIcon, iconFrame, ICONS_KEY } from './uiIcons';
 
 // Sprites are drawn at 32x32 and shown at 2x, so one art pixel is always a
 // 2x2 block of canvas pixels. Everything attached to a sprite (ground ring,
@@ -15,7 +17,7 @@ const SPRITE_SCALE = 2;
 const SPRITE_FEET_Y = 26; // feet baseline, relative to the sprite's centre
 const SPRITE_PIPS_Y = 34;
 const SPRITE_LABEL_Y = 38; // top of the name label
-const SPRITE_BADGE_Y = -38;
+const SPRITE_BADGE_Y = -34; // just above the head, clear of the label above
 const SHAPE_BADGE_Y = -32;
 const BADGE_SCALE = 0.6; // small enough to clear the row above
 
@@ -342,8 +344,14 @@ export function renderCreature(scene, creature, x, y, index, showDetail, options
     { key: 'body', dx: 14, dy: -14, color: 0x4d8fe8 },
     { key: 'accessory', dx: 0, dy: 18, color: 0xb06be8 }
   ];
+  const icons = hasIcons(scene);
   slotDots.forEach(({ key, dx, dy, color }, slotIndex) => {
     if (!equipment[key]) return;
+    // under a sprite: the slot's icon (helmet, shirt, gem) if loaded
+    if (sprite && icons) {
+      container.add(addIcon(scene, key, (slotIndex - 1) * 9, SPRITE_PIPS_Y));
+      return;
+    }
     // Around a sprite the dots would sit on its face, so they become a row
     // of three fixed-position pips under its feet instead (same colours).
     const dot = sprite
@@ -355,38 +363,54 @@ export function renderCreature(scene, creature, x, y, index, showDetail, options
   // Working creatures are shown dimmer plus a small spinning gold badge.
   if (isWorking && showWorkingBadge) {
     if (gfx) gfx.setAlpha(0.65);
+    const badgeY = sprite ? SPRITE_BADGE_Y : SHAPE_BADGE_Y;
+    if (icons) {
+      // a pixel gear that ticks round by swapping between two frames
+      // (rotating pixel art would smear it)
+      const badge = addIcon(scene, 'gearA', 0, badgeY, 2);
+      container.add(badge);
+      let turned = false;
+      scene.time.addEvent({
+        delay: 300,
+        loop: true,
+        callback: () => {
+          turned = !turned;
+          badge.setFrame(iconFrame(turned ? 'gearB' : 'gearA'));
+        }
+      });
+    } else {
+      const badge = scene.add.graphics({ x: 0, y: badgeY });
+      badge.setScale(BADGE_SCALE);
+      badge.fillStyle(0xe8a33d, 1);
+      badge.lineStyle(1, 0x2b2118, 1);
+      const gearPoints = [
+        [4, -10],
+        [10, -4],
+        [10, 4],
+        [4, 10],
+        [-4, 10],
+        [-10, 4],
+        [-10, -4],
+        [-4, -10]
+      ];
+      badge.beginPath();
+      badge.moveTo(gearPoints[0][0], gearPoints[0][1]);
+      for (let i = 1; i < gearPoints.length; i++) {
+        badge.lineTo(gearPoints[i][0], gearPoints[i][1]);
+      }
+      badge.closePath();
+      badge.fillPath();
+      badge.strokePath();
+      container.add(badge);
 
-    const badge = scene.add.graphics({ x: 0, y: sprite ? SPRITE_BADGE_Y : SHAPE_BADGE_Y });
-    badge.setScale(BADGE_SCALE);
-    badge.fillStyle(0xe8a33d, 1);
-    badge.lineStyle(1, 0x2b2118, 1);
-    const gearPoints = [
-      [4, -10],
-      [10, -4],
-      [10, 4],
-      [4, 10],
-      [-4, 10],
-      [-10, 4],
-      [-10, -4],
-      [-4, -10]
-    ];
-    badge.beginPath();
-    badge.moveTo(gearPoints[0][0], gearPoints[0][1]);
-    for (let i = 1; i < gearPoints.length; i++) {
-      badge.lineTo(gearPoints[i][0], gearPoints[i][1]);
+      scene.tweens.add({
+        targets: badge,
+        angle: 360,
+        duration: 2000,
+        repeat: -1,
+        ease: 'Linear'
+      });
     }
-    badge.closePath();
-    badge.fillPath();
-    badge.strokePath();
-    container.add(badge);
-
-    scene.tweens.add({
-      targets: badge,
-      angle: 360,
-      duration: 2000,
-      repeat: -1,
-      ease: 'Linear'
-    });
   }
 
   // Gentle idle bob (sprites carry their own motion in the sheet instead)
@@ -415,10 +439,14 @@ export function renderCreature(scene, creature, x, y, index, showDetail, options
 
   // Rare+ ambient particles
   if (border.particles) {
-    scene.add.particles(x, y, 'spark', {
+    const [texture, frame] = icons ? [ICONS_KEY, iconFrame('spark')] : ['spark', undefined];
+    // sparkles appear on a ring round the creature, not on its face
+    scene.add.particles(x, y, texture, {
+      frame,
+      emitZone: { type: 'edge', source: new Phaser.Geom.Circle(0, -2, 26), quantity: 16 },
       tint: TYPE_COLORS[type] || 0xe8a33d,
       speed: { min: 4, max: 12 },
-      scale: { start: 0.9, end: 0 },
+      scale: icons ? { start: 2, end: 0 } : { start: 0.9, end: 0 },
       alpha: { start: 0.7, end: 0 },
       lifespan: 900,
       frequency: 350,

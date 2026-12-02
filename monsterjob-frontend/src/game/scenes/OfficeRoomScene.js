@@ -4,6 +4,7 @@ import { ensureSparkTexture, createDetailPanel, renderCreature } from '../creatu
 import { layoutRoom, CELL_WIDTH, CELL_HEIGHT, WALL_HEIGHT, PROP_WIDTH, PROP_HEIGHT } from '../stations';
 import { preloadRoomArt, hasRoomArt, drawRoomTiles, hasStationProp, addStationProp, decorKeys } from '../roomArt';
 import { preloadPixelFont, addLabel } from '../pixelText';
+import { preloadUiIcons } from '../uiIcons';
 import { preloadUiFrames, addFrame } from '../uiFrames';
 
 // One reusable scene for all 5 job-category rooms (Labor, Service, Creative,
@@ -45,6 +46,7 @@ export default class OfficeRoomScene extends Phaser.Scene {
     preloadRoomArt(this);
     preloadPixelFont(this);
     preloadUiFrames(this);
+    preloadUiIcons(this);
   }
 
   create() {

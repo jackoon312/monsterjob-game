@@ -4,6 +4,7 @@ import { buildStar, ensureSparkTexture, createDetailPanel, layoutCreatures } fro
 import { preloadRoomArt, hasRoomArt, drawRoomTiles, drawNineSlice, addStationProp } from '../roomArt';
 import { preloadPixelFont, addLabel } from '../pixelText';
 import { preloadUiFrames } from '../uiFrames';
+import { preloadUiIcons, hasIcons, addIcon } from '../uiIcons';
 import {
   ENTRANCES,
   ENTRANCE_BOTTOM,
@@ -134,8 +135,16 @@ function drawTrophyShelf(scene, centerX, y, iconSpacing, unlocked, total, showDe
 
   const startX = centerX - ((total - 1) * iconSpacing) / 2;
 
+  const summary = () => showDetail(`Achievements: ${unlocked}/${total} unlocked\nCheck the Achievements panel for details`);
   for (let i = 0; i < total; i++) {
     const isUnlocked = i < unlocked;
+    // the drawn star icons (earned or empty), at 2x like the art
+    if (hasIcons(scene)) {
+      addIcon(scene, isUnlocked ? 'starOn' : 'starOff', startX + i * iconSpacing, y, 2)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', summary);
+      continue;
+    }
     const star = buildStar(5, 7, 3);
     const gfx = scene.add.graphics({ x: startX + i * iconSpacing, y });
     gfx.fillStyle(isUnlocked ? 0xe8a33d : 0x2b2118, 1);
@@ -149,7 +158,7 @@ function drawTrophyShelf(scene, centerX, y, iconSpacing, unlocked, total, showDe
     gfx.fillPath();
     gfx.strokePath();
     gfx.setInteractive(new Phaser.Geom.Circle(0, 0, 8), Phaser.Geom.Circle.Contains);
-    gfx.on('pointerdown', () => showDetail(`Achievements: ${unlocked}/${total} unlocked\nCheck the Achievements panel for details`));
+    gfx.on('pointerdown', summary);
   }
 }
 
@@ -163,6 +172,7 @@ export default class BootScene extends Phaser.Scene {
     preloadRoomArt(this);
     preloadPixelFont(this);
     preloadUiFrames(this);
+    preloadUiIcons(this);
   }
 
   create() {
